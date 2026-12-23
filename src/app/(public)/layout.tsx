@@ -14,7 +14,7 @@ export default async function PublicLayout({
   const settings = await getProjectSettings();
 
   return (
-    <div className="flex min-h-screen flex-col pb-16 md:pb-0">
+    <div className="flex min-h-screen flex-col pb-24 md:pb-0">
       <AnalyticsTracker />
       <LocalRequestsCleanup />
       <Header projectName={settings.project_name} />
