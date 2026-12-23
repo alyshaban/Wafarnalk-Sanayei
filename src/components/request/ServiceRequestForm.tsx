@@ -108,7 +108,7 @@ const LiveRequestPreview = memo(function LiveRequestPreview({
         serviceName: serviceMap.get(safeInput.serviceId) ?? "غير محدد",
         areaName: areaMap.get(safeInput.areaId) ?? "غير محدد",
       },
-      settings
+      settings,
     );
   }, [watched, categoryMap, serviceMap, areaMap, settings]);
 
@@ -136,14 +136,14 @@ export function ServiceRequestForm({
       initialCategoryId && categories.some((c) => c.id === initialCategoryId)
         ? initialCategoryId
         : "",
-    [categories, initialCategoryId]
+    [categories, initialCategoryId],
   );
 
   const safeInitialService = useMemo(() => {
     if (!safeInitialCategory || !initialServiceId) return "";
     if (initialServiceId === OTHER_SERVICE_VALUE) return OTHER_SERVICE_VALUE;
     return services.some(
-      (s) => s.id === initialServiceId && s.category_id === safeInitialCategory
+      (s) => s.id === initialServiceId && s.category_id === safeInitialCategory,
     )
       ? initialServiceId
       : "";
@@ -152,10 +152,11 @@ export function ServiceRequestForm({
   const {
     register,
     handleSubmit,
+    trigger,
     control,
     setValue,
     reset,
-    formState: { errors },
+    formState: { errors, isValid },
   } = useForm<ServiceRequestInput>({
     resolver: zodResolver(serviceRequestSchema),
     defaultValues: {
@@ -169,7 +170,7 @@ export function ServiceRequestForm({
       customAreaName: "",
       detailedAddress: "",
     },
-    mode: "onTouched",
+    mode: "onChange",
   });
 
   useEffect(() => {
@@ -183,7 +184,7 @@ export function ServiceRequestForm({
     const validService =
       saved.serviceId === OTHER_SERVICE_VALUE ||
       services.some(
-        (s) => s.id === saved.serviceId && s.category_id === validCategory
+        (s) => s.id === saved.serviceId && s.category_id === validCategory,
       )
         ? saved.serviceId
         : "";
@@ -213,7 +214,7 @@ export function ServiceRequestForm({
 
   const filteredServices = useMemo(
     () => services.filter((s) => s.category_id === selectedCategoryId),
-    [services, selectedCategoryId]
+    [services, selectedCategoryId],
   );
 
   const categoryMap = useMemo(() => {
@@ -245,9 +246,28 @@ export function ServiceRequestForm({
     return () => window.cancelAnimationFrame(rafId);
   }, [showPreview]);
 
-  const handleTogglePreview = useCallback(() => {
-    setShowPreview((prev) => !prev);
-  }, []);
+  const scrollToInvalidField = () => {
+    requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLElement>('[aria-invalid="true"]')
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
+
+  const handleTogglePreview = useCallback(async () => {
+    if (showPreview) {
+      setShowPreview(false);
+      return;
+    }
+
+    const valid = await trigger(undefined, { shouldFocus: true });
+    if (!valid) {
+      scrollToInvalidField();
+      return;
+    }
+
+    setShowPreview(true);
+  }, [showPreview, trigger]);
 
   const onSubmit = (data: ServiceRequestInput) => {
     const rawContext = {
@@ -258,7 +278,10 @@ export function ServiceRequestForm({
 
     const resolved = resolveDisplayNames(data, rawContext);
     const finalMessage = buildWhatsAppMessage(data, rawContext, settings);
-    const whatsappUrl = buildWhatsAppUrl(settings.whatsapp_number, finalMessage);
+    const whatsappUrl = buildWhatsAppUrl(
+      settings.whatsapp_number,
+      finalMessage,
+    );
 
     saveLocalRequest({
       customerName: data.customerName,
@@ -282,7 +305,7 @@ export function ServiceRequestForm({
     const openedWindow = window.open(
       whatsappUrl,
       "_blank",
-      "noopener,noreferrer"
+      "noopener,noreferrer",
     );
     setPopupBlocked(openedWindow === null);
   };
@@ -296,7 +319,10 @@ export function ServiceRequestForm({
       <div className="grid gap-5 sm:grid-cols-2">
         {/* Customer Name */}
         <div className="sm:col-span-1">
-          <label htmlFor="customerName" className="mb-1.5 block text-sm font-semibold text-text">
+          <label
+            htmlFor="customerName"
+            className="mb-1.5 block text-sm font-semibold text-text"
+          >
             الاسم <span className="text-accent">*</span>
           </label>
           <input
@@ -304,12 +330,18 @@ export function ServiceRequestForm({
             type="text"
             placeholder="مثال: أحمد محمد"
             aria-invalid={Boolean(errors.customerName)}
-            aria-describedby={errors.customerName ? "customerName-error" : undefined}
+            aria-describedby={
+              errors.customerName ? "customerName-error" : undefined
+            }
             {...register("customerName")}
             className="w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text placeholder:text-muted/70 focus:border-accent focus:outline-none"
           />
           {errors.customerName ? (
-            <p id="customerName-error" role="alert" className="mt-1 text-xs text-red-400">
+            <p
+              id="customerName-error"
+              role="alert"
+              className="mt-1 text-xs text-red-400"
+            >
               {errors.customerName.message}
             </p>
           ) : null}
@@ -317,8 +349,12 @@ export function ServiceRequestForm({
 
         {/* Mobile Number (Optional) */}
         <div className="sm:col-span-1">
-          <label htmlFor="mobileNumber" className="mb-1.5 block text-sm font-semibold text-text">
-            رقم الهاتف <span className="text-xs font-normal text-muted">(اختياري)</span>
+          <label
+            htmlFor="mobileNumber"
+            className="mb-1.5 block text-sm font-semibold text-text"
+          >
+            رقم الهاتف{" "}
+            <span className="text-xs font-normal text-muted">(اختياري)</span>
           </label>
           <input
             id="mobileNumber"
@@ -326,12 +362,18 @@ export function ServiceRequestForm({
             dir="ltr"
             placeholder="010XXXXXXXX"
             aria-invalid={Boolean(errors.mobileNumber)}
-            aria-describedby={errors.mobileNumber ? "mobileNumber-error" : undefined}
+            aria-describedby={
+              errors.mobileNumber ? "mobileNumber-error" : undefined
+            }
             {...register("mobileNumber")}
             className="w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-right text-sm text-text placeholder:text-muted/70 focus:border-accent focus:outline-none"
           />
           {errors.mobileNumber ? (
-            <p id="mobileNumber-error" role="alert" className="mt-1 text-xs text-red-400">
+            <p
+              id="mobileNumber-error"
+              role="alert"
+              className="mt-1 text-xs text-red-400"
+            >
               {errors.mobileNumber.message}
             </p>
           ) : null}
@@ -339,13 +381,18 @@ export function ServiceRequestForm({
 
         {/* Category */}
         <div className="sm:col-span-1">
-          <label htmlFor="categoryId" className="mb-1.5 block text-sm font-semibold text-text">
+          <label
+            htmlFor="categoryId"
+            className="mb-1.5 block text-sm font-semibold text-text"
+          >
             التصنيف <span className="text-accent">*</span>
           </label>
           <select
             id="categoryId"
             aria-invalid={Boolean(errors.categoryId)}
-            aria-describedby={errors.categoryId ? "categoryId-error" : undefined}
+            aria-describedby={
+              errors.categoryId ? "categoryId-error" : undefined
+            }
             {...register("categoryId", {
               onChange: () => {
                 setValue("serviceId", "");
@@ -362,7 +409,11 @@ export function ServiceRequestForm({
             ))}
           </select>
           {errors.categoryId ? (
-            <p id="categoryId-error" role="alert" className="mt-1 text-xs text-red-400">
+            <p
+              id="categoryId-error"
+              role="alert"
+              className="mt-1 text-xs text-red-400"
+            >
               {errors.categoryId.message}
             </p>
           ) : null}
@@ -370,7 +421,10 @@ export function ServiceRequestForm({
 
         {/* Service */}
         <div className="sm:col-span-1">
-          <label htmlFor="serviceId" className="mb-1.5 block text-sm font-semibold text-text">
+          <label
+            htmlFor="serviceId"
+            className="mb-1.5 block text-sm font-semibold text-text"
+          >
             الخدمة <span className="text-accent">*</span>
           </label>
           <select
@@ -394,7 +448,11 @@ export function ServiceRequestForm({
             ) : null}
           </select>
           {errors.serviceId ? (
-            <p id="serviceId-error" role="alert" className="mt-1 text-xs text-red-400">
+            <p
+              id="serviceId-error"
+              role="alert"
+              className="mt-1 text-xs text-red-400"
+            >
               {errors.serviceId.message}
             </p>
           ) : null}
@@ -473,7 +531,10 @@ export function ServiceRequestForm({
 
         {/* Area */}
         <div className="sm:col-span-1">
-          <label htmlFor="areaId" className="mb-1.5 block text-sm font-semibold text-text">
+          <label
+            htmlFor="areaId"
+            className="mb-1.5 block text-sm font-semibold text-text"
+          >
             المنطقة <span className="text-accent">*</span>
           </label>
           <select
@@ -492,7 +553,11 @@ export function ServiceRequestForm({
             <option value={OTHER_AREA_VALUE}>منطقة أخرى</option>
           </select>
           {errors.areaId ? (
-            <p id="areaId-error" role="alert" className="mt-1 text-xs text-red-400">
+            <p
+              id="areaId-error"
+              role="alert"
+              className="mt-1 text-xs text-red-400"
+            >
               {errors.areaId.message}
             </p>
           ) : null}
@@ -588,8 +653,9 @@ export function ServiceRequestForm({
         </button>
 
         <button
+          disabled={!isValid}
           type="submit"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-bold text-[#17231E] transition-colors hover:bg-accent-light"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-bold text-[#17231E] transition-colors hover:bg-accent-light disabled:cursor-not-allowed disabled:opacity-50"
         >
           <MessageCircle className="h-5 w-5" aria-hidden="true" />
           <span>فتح WhatsApp لإرسال الطلب</span>
