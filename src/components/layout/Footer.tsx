@@ -113,10 +113,10 @@ export function Footer({ projectName, whatsappNumber, socialLinks }: FooterProps
           </p>
           {whatsappNumber ? (
             <div className="space-y-2.5">
-              <p className="flex items-center gap-2">
+              <a href={`tel:${whatsappDigits}`}  className="flex items-center gap-2">
                 <PhoneCall className="h-4 w-4 text-accent" aria-hidden="true" />
                 <span dir="ltr">{whatsappNumber}</span>
-              </p>
+              </a>
               {whatsappDigits ? (
                 <a
                   href={`https://wa.me/${whatsappDigits}`}
