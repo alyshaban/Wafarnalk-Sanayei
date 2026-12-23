@@ -177,10 +177,6 @@ export function InstallAppButton({
                   افتح قائمة المتصفح (الثلاث نقاط) واختر{" "}
                   <strong className="text-text">تثبيت التطبيق</strong> أو{" "}
                   <strong className="text-text">إضافة إلى الشاشة الرئيسية</strong>.
-                  <br />
-                  <span className="mt-1.5 block text-xs text-muted/80">
-                    ملاحظة: نافذة التثبيت التلقائي تعمل على رابط HTTPS (بعد النشر) أو localhost.
-                  </span>
                 </p>
               )}
             </div>
