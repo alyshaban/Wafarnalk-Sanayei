@@ -51,10 +51,15 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
     setErrorMsg("");
     startTransition(async () => {
       try {
+        let result;
         if (editing) {
-          await updateCategoryAction(editing.id, formData);
+          result = await updateCategoryAction(editing.id, formData);
         } else {
-          await createCategoryAction(formData);
+          result = await createCategoryAction(formData);
+        }
+        if (!result.ok) {
+          setErrorMsg(result.message);
+          return;
         }
         setModalOpen(false);
       } catch (err) {
@@ -183,32 +188,17 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
         onClose={() => setModalOpen(false)}
       >
         <form key={editing?.id ?? "new"} action={handleSubmit} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-text">
-                اسم التصنيف <span className="text-accent">*</span>
-              </label>
-              <input
-                name="name"
-                required
-                defaultValue={editing?.name ?? ""}
-                placeholder="مثال: سباكة"
-                className="w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-sm text-text"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-text">
-                Slug (بالإنجليزية) <span className="text-accent">*</span>
-              </label>
-              <input
-                name="slug"
-                required
-                dir="ltr"
-                defaultValue={editing?.slug ?? ""}
-                placeholder="plumbing"
-                className="w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-sm text-text"
-              />
-            </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-text">
+              اسم التصنيف <span className="text-accent">*</span>
+            </label>
+            <input
+              name="name"
+              required
+              defaultValue={editing?.name ?? ""}
+              placeholder="مثال: سباكة"
+              className="w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-sm text-text"
+            />
           </div>
 
           <IconPicker value={icon} onChange={setIcon} />
