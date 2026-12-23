@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #F1F5F2;
+  --surface: #FFFFFF;
+  --surface-elevated: #E8EFEA;
+  --primary: #064C38;
+  --secondary: #08785A;
+  --accent: #E8A838;
+  --accent-light: #F8C858;
+  --text: #17231E;
+  --muted: #5A6B63;
+  --border: #C4D2C9;
+}
+
+.dark {
+  --bg: #071B16;
+  --surface: #102820;
+  --surface-elevated: #153329;
+  --primary: #064C38;
+  --secondary: #08785A;
+  --accent: #E8A838;
+  --accent-light: #F8C858;
+  --text: #F5F7F5;
+  --muted: #A9B9B1;
+  --border: #254238;
+}
+
+@theme inline {
+  --font-sans: var(--font-cairo), system-ui, -apple-system, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:root:not(.dark) .border.bg-surface,
+:root:not(.dark) .border.bg-surface-elevated {
+  box-shadow: 0 1px 3px 0 rgba(6, 76, 56, 0.07), 0 1px 2px -1px rgba(6, 76, 56, 0.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
