@@ -17,7 +17,7 @@ export function MobileBottomBar() {
   return (
     <nav
       aria-label="التنقل السفلي للجوال"
-      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-40 rounded-2xl border border-[#315344] bg-[#071B16]/95 px-2 pt-2 shadow-[0_10px_35px_rgba(0,0,0,0.28)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-40 rounded-2xl border border-border bg-surface/95 px-2 pt-2 shadow-xl backdrop-blur-xl md:hidden"
     >
       <ul className="grid grid-cols-4 items-end gap-1">
         {BOTTOM_LINKS.map((item) => {
@@ -33,14 +33,12 @@ export function MobileBottomBar() {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={`relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 pb-1 pt-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  isActive
-                    ? "text-[#F8C858]"
-                    : "text-[#A9B9B1] hover:text-white"
+                  isActive ? "font-bold text-accent" : "font-medium text-muted hover:text-text"
                 }`}
               >
                 {isActive && (
                   <span
-                    className="absolute top-0 h-0.5 w-5 rounded-full bg-[#F8C858]"
+                    className="absolute top-0 h-0.5 w-5 rounded-full bg-accent"
                     aria-hidden="true"
                   />
                 )}
