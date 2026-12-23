@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowLeft, Flame } from "lucide-react";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 import type { PublicCategory, PublicService } from "@/types/database";
@@ -58,21 +57,9 @@ export function FeaturedServicesSection({
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    {service.image_url ? (
-                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-border bg-surface-elevated sm:h-10 sm:w-10">
-                        <Image
-                          src={service.image_url}
-                          alt={service.name}
-                          fill
-                          sizes="40px"
-                          className="object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-accent sm:h-10 sm:w-10">
-                        <ServiceIcon name={service.icon} className="h-4 w-4 sm:h-5 sm:w-5" />
-                      </div>
-                    )}
+                    <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-accent sm:h-10 sm:w-10">
+                      <ServiceIcon name={service.icon} className="h-4 w-4 sm:h-5 sm:w-5" />
+                    </div>
 
                     {categoryName ? (
                       <span className="rounded-lg border border-border bg-bg px-2 py-0.5 text-[11px] font-medium text-muted">

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateSettingsAction } from "@/features/admin/actions";
+import { Alert } from "@/components/ui/Alert";
 import type { SocialLinks } from "@/types/database";
 
 interface SettingsFormProps {
@@ -143,15 +144,15 @@ export function SettingsForm({
       </div>
 
       {status === "saved" ? (
-        <p className="rounded-xl border border-secondary/50 bg-primary/20 px-4 py-2.5 text-xs font-semibold text-text">
+        <Alert variant="success" onDismiss={() => setStatus("idle")}>
           تم حفظ الإعدادات بنجاح.
-        </p>
+        </Alert>
       ) : null}
 
       {status === "error" && errorMsg ? (
-        <p className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-400">
+        <Alert variant="error" onDismiss={() => setStatus("idle")}>
           {errorMsg}
-        </p>
+        </Alert>
       ) : null}
 
       <button

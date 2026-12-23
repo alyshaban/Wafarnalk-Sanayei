@@ -6,6 +6,7 @@ import { AdminModal } from "@/components/admin/AdminModal";
 import { ConfirmDeleteModal } from "@/components/admin/ConfirmDeleteModal";
 import { IconPicker } from "@/components/admin/IconPicker";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
+import { Alert } from "@/components/ui/Alert";
 import {
   createServiceAction,
   deleteServiceAction,
@@ -21,18 +22,32 @@ interface CategoryOption {
   icon: string | null;
 }
 
+type AdminServiceItem = Pick<
+  Service,
+  | "id"
+  | "category_id"
+  | "name"
+  | "slug"
+  | "description"
+  | "icon"
+  | "is_active"
+  | "is_featured"
+  | "sort_order"
+>;
+
 interface ServicesManagerProps {
-  services: Service[];
+  services: AdminServiceItem[];
   categories: CategoryOption[];
 }
 
 export function ServicesManager({ services, categories }: ServicesManagerProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<Service | null>(null);
+  const [editing, setEditing] = useState<AdminServiceItem | null>(null);
   const [presetCategoryId, setPresetCategoryId] = useState<string>("");
-  const [deleting, setDeleting] = useState<Service | null>(null);
+  const [deleting, setDeleting] = useState<AdminServiceItem | null>(null);
   const [icon, setIcon] = useState("wrench");
   const [errorMsg, setErrorMsg] = useState("");
+  const [actionError, setActionError] = useState("");
   const [isPending, startTransition] = useTransition();
 
   const [openCategoryIds, setOpenCategoryIds] = useState<Set<string>>(() =>
@@ -40,7 +55,7 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
   );
 
   const servicesByCategory = useMemo(() => {
-    const map = new Map<string, Service[]>();
+    const map = new Map<string, AdminServiceItem[]>();
     for (const srv of services) {
       const list = map.get(srv.category_id);
       if (list) list.push(srv);
@@ -78,7 +93,7 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
     setModalOpen(true);
   };
 
-  const openEdit = (service: Service) => {
+  const openEdit = (service: AdminServiceItem) => {
     setEditing(service);
     setPresetCategoryId(service.category_id);
     setIcon(service.icon ?? "wrench");
@@ -108,27 +123,49 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
     });
   };
 
-  const handleToggleActive = (service: Service) => {
+  const handleToggleActive = (service: AdminServiceItem) => {
+    setActionError("");
     startTransition(async () => {
-      await toggleServiceActiveAction(service.id, !service.is_active);
+      try {
+        await toggleServiceActiveAction(service.id, !service.is_active);
+      } catch (err) {
+        setActionError(
+          err instanceof Error ? err.message : "تعذر تحديث حالة الخدمة."
+        );
+      }
     });
   };
 
-  const handleToggleFeatured = (service: Service) => {
+  const handleToggleFeatured = (service: AdminServiceItem) => {
+    setActionError("");
     startTransition(async () => {
-      await toggleServiceFeaturedAction(
-        service.id,
-        !service.is_featured,
-        service.sort_order
-      );
+      try {
+        await toggleServiceFeaturedAction(
+          service.id,
+          !service.is_featured,
+          service.sort_order
+        );
+      } catch (err) {
+        setActionError(
+          err instanceof Error ? err.message : "تعذر تحديث تمييز الخدمة."
+        );
+      }
     });
   };
 
   const handleConfirmDelete = () => {
     if (!deleting) return;
+    setActionError("");
     startTransition(async () => {
-      await deleteServiceAction(deleting.id);
-      setDeleting(null);
+      try {
+        await deleteServiceAction(deleting.id);
+        setDeleting(null);
+      } catch (err) {
+        setActionError(
+          err instanceof Error ? err.message : "تعذر حذف الخدمة."
+        );
+        setDeleting(null);
+      }
     });
   };
 
@@ -162,6 +199,12 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
           </button>
         </div>
       </div>
+
+      {actionError ? (
+        <Alert variant="error" onDismiss={() => setActionError("")}>
+          {actionError}
+        </Alert>
+      ) : null}
 
       {categories.length === 0 ? (
         <div className="rounded-2xl border border-border bg-surface p-8 text-center text-sm text-muted">
@@ -397,7 +440,11 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
             </div>
           </div>
 
-          {errorMsg ? <p className="text-xs text-red-400">{errorMsg}</p> : null}
+          {errorMsg ? (
+            <Alert variant="error" compact>
+              {errorMsg}
+            </Alert>
+          ) : null}
 
           <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
             <button

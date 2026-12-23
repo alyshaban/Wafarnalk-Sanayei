@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { HelpCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { AdminModal } from "@/components/admin/AdminModal";
 import { ConfirmDeleteModal } from "@/components/admin/ConfirmDeleteModal";
+import { Alert } from "@/components/ui/Alert";
 import {
   createFaqAction,
   deleteFaqAction,
@@ -12,15 +13,21 @@ import {
 } from "@/features/admin/actions";
 import type { Faq } from "@/types/database";
 
+type AdminFaqItem = Pick<
+  Faq,
+  "id" | "question" | "answer" | "is_active" | "sort_order"
+>;
+
 interface FaqsManagerProps {
-  faqs: Faq[];
+  faqs: AdminFaqItem[];
 }
 
 export function FaqsManager({ faqs }: FaqsManagerProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<Faq | null>(null);
-  const [deleting, setDeleting] = useState<Faq | null>(null);
+  const [editing, setEditing] = useState<AdminFaqItem | null>(null);
+  const [deleting, setDeleting] = useState<AdminFaqItem | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [actionError, setActionError] = useState("");
   const [isPending, startTransition] = useTransition();
 
   const openCreate = () => {
@@ -29,7 +36,7 @@ export function FaqsManager({ faqs }: FaqsManagerProps) {
     setModalOpen(true);
   };
 
-  const openEdit = (faq: Faq) => {
+  const openEdit = (faq: AdminFaqItem) => {
     setEditing(faq);
     setErrorMsg("");
     setModalOpen(true);
@@ -53,17 +60,32 @@ export function FaqsManager({ faqs }: FaqsManagerProps) {
     });
   };
 
-  const handleToggle = (faq: Faq) => {
+  const handleToggle = (faq: AdminFaqItem) => {
+    setActionError("");
     startTransition(async () => {
-      await toggleFaqActiveAction(faq.id, !faq.is_active);
+      try {
+        await toggleFaqActiveAction(faq.id, !faq.is_active);
+      } catch (err) {
+        setActionError(
+          err instanceof Error ? err.message : "تعذر تحديث حالة السؤال."
+        );
+      }
     });
   };
 
   const handleConfirmDelete = () => {
     if (!deleting) return;
+    setActionError("");
     startTransition(async () => {
-      await deleteFaqAction(deleting.id);
-      setDeleting(null);
+      try {
+        await deleteFaqAction(deleting.id);
+        setDeleting(null);
+      } catch (err) {
+        setActionError(
+          err instanceof Error ? err.message : "تعذر حذف السؤال."
+        );
+        setDeleting(null);
+      }
     });
   };
 
@@ -85,6 +107,12 @@ export function FaqsManager({ faqs }: FaqsManagerProps) {
           <span>إضافة سؤال</span>
         </button>
       </div>
+
+      {actionError ? (
+        <Alert variant="error" onDismiss={() => setActionError("")}>
+          {actionError}
+        </Alert>
+      ) : null}
 
       {faqs.length === 0 ? (
         <div className="rounded-2xl border border-border bg-surface p-8 text-center text-sm text-muted">
@@ -149,7 +177,7 @@ export function FaqsManager({ faqs }: FaqsManagerProps) {
         title={editing ? "تعديل السؤال الشائع" : "إضافة سؤال شائع"}
         onClose={() => setModalOpen(false)}
       >
-        <form action={handleSubmit} className="space-y-4">
+        <form key={editing?.id ?? "new"} action={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-xs font-semibold text-text">
               السؤال <span className="text-accent">*</span>
@@ -198,7 +226,11 @@ export function FaqsManager({ faqs }: FaqsManagerProps) {
             </label>
           </div>
 
-          {errorMsg ? <p className="text-xs text-red-400">{errorMsg}</p> : null}
+          {errorMsg ? (
+            <Alert variant="error" compact>
+              {errorMsg}
+            </Alert>
+          ) : null}
 
           <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
             <button

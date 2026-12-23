@@ -12,11 +12,29 @@ export const analyticsPayloadSchema = z
 
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 25;
+const RATE_LIMIT_MAX_KEYS = 2000;
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+
+function pruneExpiredEntries(now: number) {
+  for (const [key, entry] of rateLimitMap) {
+    if (now > entry.resetAt) {
+      rateLimitMap.delete(key);
+    }
+  }
+  if (rateLimitMap.size >= RATE_LIMIT_MAX_KEYS) {
+    const oldestKey = rateLimitMap.keys().next().value;
+    if (oldestKey !== undefined) {
+      rateLimitMap.delete(oldestKey);
+    }
+  }
+}
 
 export function isRateLimited(key: string, now: number = Date.now()): boolean {
   const entry = rateLimitMap.get(key);
   if (!entry || now > entry.resetAt) {
+    if (rateLimitMap.size >= RATE_LIMIT_MAX_KEYS) {
+      pruneExpiredEntries(now);
+    }
     rateLimitMap.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
     return false;
   }

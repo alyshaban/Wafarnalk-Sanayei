@@ -6,6 +6,7 @@ import { AdminModal } from "@/components/admin/AdminModal";
 import { ConfirmDeleteModal } from "@/components/admin/ConfirmDeleteModal";
 import { IconPicker } from "@/components/admin/IconPicker";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
+import { Alert } from "@/components/ui/Alert";
 import {
   createCategoryAction,
   deleteCategoryAction,
@@ -14,16 +15,22 @@ import {
 } from "@/features/admin/actions";
 import type { Category } from "@/types/database";
 
+type AdminCategoryItem = Pick<
+  Category,
+  "id" | "name" | "slug" | "description" | "icon" | "is_active" | "sort_order"
+>;
+
 interface CategoriesManagerProps {
-  categories: Category[];
+  categories: AdminCategoryItem[];
 }
 
 export function CategoriesManager({ categories }: CategoriesManagerProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<Category | null>(null);
-  const [deleting, setDeleting] = useState<Category | null>(null);
+  const [editing, setEditing] = useState<AdminCategoryItem | null>(null);
+  const [deleting, setDeleting] = useState<AdminCategoryItem | null>(null);
   const [icon, setIcon] = useState("briefcase");
   const [errorMsg, setErrorMsg] = useState("");
+  const [actionError, setActionError] = useState("");
   const [isPending, startTransition] = useTransition();
 
   const openCreate = () => {
@@ -33,7 +40,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
     setModalOpen(true);
   };
 
-  const openEdit = (category: Category) => {
+  const openEdit = (category: AdminCategoryItem) => {
     setEditing(category);
     setIcon(category.icon ?? "briefcase");
     setErrorMsg("");
@@ -58,17 +65,32 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
     });
   };
 
-  const handleToggle = (category: Category) => {
+  const handleToggle = (category: AdminCategoryItem) => {
+    setActionError("");
     startTransition(async () => {
-      await toggleCategoryActiveAction(category.id, !category.is_active);
+      try {
+        await toggleCategoryActiveAction(category.id, !category.is_active);
+      } catch (err) {
+        setActionError(
+          err instanceof Error ? err.message : "تعذر تحديث حالة التصنيف."
+        );
+      }
     });
   };
 
   const handleConfirmDelete = () => {
     if (!deleting) return;
+    setActionError("");
     startTransition(async () => {
-      await deleteCategoryAction(deleting.id);
-      setDeleting(null);
+      try {
+        await deleteCategoryAction(deleting.id);
+        setDeleting(null);
+      } catch (err) {
+        setActionError(
+          err instanceof Error ? err.message : "تعذر حذف التصنيف."
+        );
+        setDeleting(null);
+      }
     });
   };
 
@@ -90,6 +112,12 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           <span>إضافة تصنيف</span>
         </button>
       </div>
+
+      {actionError ? (
+        <Alert variant="error" onDismiss={() => setActionError("")}>
+          {actionError}
+        </Alert>
+      ) : null}
 
       {categories.length === 0 ? (
         <div className="rounded-2xl border border-border bg-surface p-8 text-center text-sm text-muted">
@@ -154,7 +182,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
         title={editing ? `تعديل التصنيف: ${editing.name}` : "إضافة تصنيف جديد"}
         onClose={() => setModalOpen(false)}
       >
-        <form action={handleSubmit} className="space-y-4">
+        <form key={editing?.id ?? "new"} action={handleSubmit} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-semibold text-text">
@@ -219,7 +247,11 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
             </label>
           </div>
 
-          {errorMsg ? <p className="text-xs text-red-400">{errorMsg}</p> : null}
+          {errorMsg ? (
+            <Alert variant="error" compact>
+              {errorMsg}
+            </Alert>
+          ) : null}
 
           <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
             <button

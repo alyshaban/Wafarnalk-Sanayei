@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import nextDynamic from "next/dynamic";
 import { requireAdmin } from "@/features/admin/auth";
+import { Alert } from "@/components/ui/Alert";
 import type { DailyPoint } from "@/components/admin/AnalyticsChart";
 
 export const metadata: Metadata = {
@@ -21,59 +22,130 @@ const AnalyticsChart = nextDynamic(
   }
 );
 
+interface AnalyticsSummary {
+  uniqueVisitors: number;
+  returningVisitors: number;
+  totalVisits: number;
+  totalWhatsappClicks: number;
+  visitsToday: number;
+  clicksToday: number;
+  daily: DailyPoint[];
+}
+
+const cairoDateFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Africa/Cairo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function toCairoDateKey(date: Date): string {
+  return cairoDateFormatter.format(date);
+}
+
+function isValidSummary(value: unknown): value is AnalyticsSummary {
+  if (!value || typeof value !== "object") return false;
+  const obj = value as Partial<AnalyticsSummary>;
+  return (
+    typeof obj.uniqueVisitors === "number" &&
+    typeof obj.returningVisitors === "number" &&
+    typeof obj.totalVisits === "number" &&
+    typeof obj.totalWhatsappClicks === "number" &&
+    typeof obj.visitsToday === "number" &&
+    typeof obj.clicksToday === "number" &&
+    Array.isArray(obj.daily)
+  );
+}
+
 export default async function AdminDashboardPage() {
   const { supabase } = await requireAdmin();
 
-  const now = new Date();
-  const thirtyDaysAgo = new Date(
-    now.getTime() - 30 * 24 * 60 * 60 * 1000
-  ).toISOString();
-  const todayKey = now.toISOString().slice(0, 10);
+  let summary: AnalyticsSummary | null = null;
 
-  const [{ data: events }, { data: visitors }] = await Promise.all([
-    supabase
-      .from("analytics_events")
-      .select("event_type, created_at")
-      .gte("created_at", thirtyDaysAgo),
-    supabase.from("analytics_visitors").select("id, visit_count"),
-  ]);
+  // Prefer server-side aggregated RPC (Africa/Cairo timezone, no 1000-row cap)
+  const { data: rpcData, error: rpcError } = await supabase.rpc(
+    "get_admin_analytics_summary"
+  );
 
-  const allEvents = events ?? [];
-  const allVisitors = visitors ?? [];
+  if (!rpcError && isValidSummary(rpcData)) {
+    summary = rpcData;
+  } else {
+    // Fallback if migration 0011 has not been applied to the database yet
+    const now = new Date();
+    const thirtyDaysAgo = new Date(
+      now.getTime() - 31 * 24 * 60 * 60 * 1000
+    ).toISOString();
+    const todayKey = toCairoDateKey(now);
 
-  let visitsToday = 0;
-  let clicksToday = 0;
+    const [
+      { data: events },
+      { count: uniqueCount },
+      { count: returningCount },
+      { count: totalVisitsCount },
+      { count: totalClicksCount },
+    ] = await Promise.all([
+      supabase
+        .from("analytics_events")
+        .select("event_type, created_at")
+        .gte("created_at", thirtyDaysAgo),
+      supabase
+        .from("analytics_visitors")
+        .select("id", { count: "exact", head: true }),
+      supabase
+        .from("analytics_visitors")
+        .select("id", { count: "exact", head: true })
+        .gt("visit_count", 1),
+      supabase
+        .from("analytics_events")
+        .select("id", { count: "exact", head: true })
+        .eq("event_type", "visit"),
+      supabase
+        .from("analytics_events")
+        .select("id", { count: "exact", head: true })
+        .eq("event_type", "whatsapp_click"),
+    ]);
 
-  // Build last 30 days series
-  const dailyMap = new Map<string, DailyPoint>();
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
-    const key = d.toISOString().slice(0, 10);
-    dailyMap.set(key, { date: key, visits: 0, whatsappClicks: 0 });
-  }
-
-  for (const ev of allEvents) {
-    const dayKey = ev.created_at.slice(0, 10);
-    if (dayKey === todayKey) {
-      if (ev.event_type === "visit") visitsToday += 1;
-      else if (ev.event_type === "whatsapp_click") clicksToday += 1;
+    const dailyMap = new Map<string, DailyPoint>();
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+      const key = toCairoDateKey(d);
+      dailyMap.set(key, { date: key, visits: 0, whatsappClicks: 0 });
     }
 
-    const entry = dailyMap.get(dayKey);
-    if (!entry) continue;
-    if (ev.event_type === "visit") entry.visits += 1;
-    else if (ev.event_type === "whatsapp_click") entry.whatsappClicks += 1;
+    let visitsToday = 0;
+    let clicksToday = 0;
+
+    for (const ev of events ?? []) {
+      const dayKey = toCairoDateKey(new Date(ev.created_at));
+      if (dayKey === todayKey) {
+        if (ev.event_type === "visit") visitsToday += 1;
+        else if (ev.event_type === "whatsapp_click") clicksToday += 1;
+      }
+
+      const entry = dailyMap.get(dayKey);
+      if (!entry) continue;
+      if (ev.event_type === "visit") entry.visits += 1;
+      else if (ev.event_type === "whatsapp_click") entry.whatsappClicks += 1;
+    }
+
+    summary = {
+      uniqueVisitors: uniqueCount ?? 0,
+      returningVisitors: returningCount ?? 0,
+      totalVisits: totalVisitsCount ?? 0,
+      totalWhatsappClicks: totalClicksCount ?? 0,
+      visitsToday,
+      clicksToday,
+      daily: Array.from(dailyMap.values()),
+    };
   }
 
-  const uniqueVisitors = allVisitors.length;
-  const returningVisitors = allVisitors.filter((v) => v.visit_count > 1).length;
-  const chartData = Array.from(dailyMap.values());
-
   const coreStats = [
-    { label: "زيارات اليوم", value: visitsToday, color: "text-secondary" },
-    { label: "ضغطات WhatsApp اليوم", value: clicksToday, color: "text-accent" },
-    { label: "الزوار الفريدون", value: uniqueVisitors, color: "text-text" },
-    { label: "الزوار المتكررون", value: returningVisitors, color: "text-text" },
+    { label: "زيارات اليوم", value: summary.visitsToday, color: "text-secondary" },
+    { label: "ضغطات WhatsApp اليوم", value: summary.clicksToday, color: "text-accent" },
+    { label: "الزوار الفريدون", value: summary.uniqueVisitors, color: "text-text" },
+    { label: "الزوار المتكررون", value: summary.returningVisitors, color: "text-text" },
+    { label: "إجمالي الزيارات", value: summary.totalVisits, color: "text-secondary" },
+    { label: "إجمالي ضغطات WhatsApp", value: summary.totalWhatsappClicks, color: "text-accent" },
   ];
 
   const isAnalyticsConfigured = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -85,20 +157,18 @@ export default async function AdminDashboardPage() {
           لوحة التحكم
         </h1>
         <p className="mt-1 text-xs text-muted sm:text-sm">
-          إحصائيات مجهولة المصدر دون تخزين أي بيانات شخصية أو طلبات للعملاء.
+          إحصائيات مجهولة المصدر (بتوقيت القاهرة) دون تخزين أي بيانات شخصية أو طلبات للعملاء.
         </p>
       </div>
 
       {!isAnalyticsConfigured ? (
-        <div className="rounded-2xl border border-accent/60 bg-accent/10 p-3.5 text-xs leading-relaxed text-text">
-          <strong className="font-bold text-accent">تنبيه التهيئة:</strong>{" "}
+        <Alert variant="warning" title="تنبيه التهيئة:">
           متغير البيئة <code dir="ltr">SUPABASE_SERVICE_ROLE_KEY</code> غير مضاف في{" "}
           <code dir="ltr">.env.local</code>، لذلك لن تُسجل الزيارات وضغطات WhatsApp الجديدة حتى إضافته وإعادة تشغيل السيرفر.
-        </div>
+        </Alert>
       ) : null}
 
-      {/* Core 4 compact cards: 2x2 on mobile, 4x1 on desktop */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
         {coreStats.map((stat) => (
           <div
             key={stat.label}
@@ -114,8 +184,7 @@ export default async function AdminDashboardPage() {
         ))}
       </div>
 
-      {/* Period summary + interactive range filter + chart */}
-      <AnalyticsChart data={chartData} />
+      <AnalyticsChart data={summary.daily} />
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
@@ -82,21 +81,9 @@ export default async function CategoryDetailPage({
 
       <div className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
         <div className="flex items-center gap-3.5 border-b border-border pb-5">
-          {category.image_url ? (
-            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-border bg-surface-elevated">
-              <Image
-                src={category.image_url}
-                alt={category.name}
-                fill
-                sizes="48px"
-                className="object-cover"
-              />
-            </div>
-          ) : (
-            <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-accent">
-              <ServiceIcon name={category.icon} className="h-6 w-6" />
-            </div>
-          )}
+          <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-accent">
+            <ServiceIcon name={category.icon} className="h-6 w-6" />
+          </div>
           <div>
             <h1 className="text-xl font-bold text-text sm:text-2xl">
               {category.name}

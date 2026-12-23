@@ -38,7 +38,7 @@ const fetchCachedCategories = unstable_cache(
     const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("categories")
-      .select("id, name, slug, description, icon, image_url, sort_order")
+      .select("id, name, slug, description, icon, sort_order")
       .eq("is_active", true)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
@@ -61,7 +61,7 @@ const fetchCachedServices = unstable_cache(
     const { data, error } = await supabase
       .from("services")
       .select(
-        "id, category_id, name, slug, description, icon, image_url, is_featured, sort_order"
+        "id, category_id, name, slug, description, icon, is_featured, sort_order"
       )
       .eq("is_active", true)
       .order("sort_order", { ascending: true })

@@ -4,7 +4,6 @@ export interface Category {
   slug: string;
   description: string | null;
   icon: string | null;
-  image_url: string | null;
   is_active: boolean;
   sort_order: number;
   created_at: string;
@@ -18,7 +17,6 @@ export interface Service {
   slug: string;
   description: string | null;
   icon: string | null;
-  image_url: string | null;
   is_active: boolean;
   is_featured: boolean;
   sort_order: number;
@@ -78,12 +76,12 @@ export interface AnalyticsEvent {
 
 export type PublicCategory = Pick<
   Category,
-  "id" | "name" | "slug" | "description" | "icon" | "image_url" | "sort_order"
+  "id" | "name" | "slug" | "description" | "icon" | "sort_order"
 >;
 
 export type PublicService = Pick<
   Service,
-  "id" | "category_id" | "name" | "slug" | "description" | "icon" | "image_url" | "is_featured" | "sort_order"
+  "id" | "category_id" | "name" | "slug" | "description" | "icon" | "is_featured" | "sort_order"
 >;
 
 export type PublicArea = Pick<Area, "id" | "name" | "sort_order">;

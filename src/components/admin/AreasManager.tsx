@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { AdminModal } from "@/components/admin/AdminModal";
 import { ConfirmDeleteModal } from "@/components/admin/ConfirmDeleteModal";
+import { Alert } from "@/components/ui/Alert";
 import {
   createAreaAction,
   deleteAreaAction,
@@ -12,15 +13,18 @@ import {
 } from "@/features/admin/actions";
 import type { Area } from "@/types/database";
 
+type AdminAreaItem = Pick<Area, "id" | "name" | "is_active" | "sort_order">;
+
 interface AreasManagerProps {
-  areas: Area[];
+  areas: AdminAreaItem[];
 }
 
 export function AreasManager({ areas }: AreasManagerProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<Area | null>(null);
-  const [deleting, setDeleting] = useState<Area | null>(null);
+  const [editing, setEditing] = useState<AdminAreaItem | null>(null);
+  const [deleting, setDeleting] = useState<AdminAreaItem | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [actionError, setActionError] = useState("");
   const [isPending, startTransition] = useTransition();
 
   const openCreate = () => {
@@ -29,7 +33,7 @@ export function AreasManager({ areas }: AreasManagerProps) {
     setModalOpen(true);
   };
 
-  const openEdit = (area: Area) => {
+  const openEdit = (area: AdminAreaItem) => {
     setEditing(area);
     setErrorMsg("");
     setModalOpen(true);
@@ -53,17 +57,32 @@ export function AreasManager({ areas }: AreasManagerProps) {
     });
   };
 
-  const handleToggle = (area: Area) => {
+  const handleToggle = (area: AdminAreaItem) => {
+    setActionError("");
     startTransition(async () => {
-      await toggleAreaActiveAction(area.id, !area.is_active);
+      try {
+        await toggleAreaActiveAction(area.id, !area.is_active);
+      } catch (err) {
+        setActionError(
+          err instanceof Error ? err.message : "تعذر تحديث حالة المنطقة."
+        );
+      }
     });
   };
 
   const handleConfirmDelete = () => {
     if (!deleting) return;
+    setActionError("");
     startTransition(async () => {
-      await deleteAreaAction(deleting.id);
-      setDeleting(null);
+      try {
+        await deleteAreaAction(deleting.id);
+        setDeleting(null);
+      } catch (err) {
+        setActionError(
+          err instanceof Error ? err.message : "تعذر حذف المنطقة."
+        );
+        setDeleting(null);
+      }
     });
   };
 
@@ -85,6 +104,12 @@ export function AreasManager({ areas }: AreasManagerProps) {
           <span>إضافة منطقة</span>
         </button>
       </div>
+
+      {actionError ? (
+        <Alert variant="error" onDismiss={() => setActionError("")}>
+          {actionError}
+        </Alert>
+      ) : null}
 
       {areas.length === 0 ? (
         <div className="rounded-2xl border border-border bg-surface p-8 text-center text-sm text-muted">
@@ -148,7 +173,7 @@ export function AreasManager({ areas }: AreasManagerProps) {
         title={editing ? `تعديل المنطقة: ${editing.name}` : "إضافة منطقة جديدة"}
         onClose={() => setModalOpen(false)}
       >
-        <form action={handleSubmit} className="space-y-4">
+        <form key={editing?.id ?? "new"} action={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-xs font-semibold text-text">
               اسم المنطقة <span className="text-accent">*</span>
@@ -183,7 +208,11 @@ export function AreasManager({ areas }: AreasManagerProps) {
             </label>
           </div>
 
-          {errorMsg ? <p className="text-xs text-red-400">{errorMsg}</p> : null}
+          {errorMsg ? (
+            <Alert variant="error" compact>
+              {errorMsg}
+            </Alert>
+          ) : null}
 
           <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
             <button

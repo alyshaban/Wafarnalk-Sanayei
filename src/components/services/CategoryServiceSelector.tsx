@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
@@ -54,21 +53,9 @@ export function CategoryServiceSelector({
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    {srv.image_url ? (
-                      <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-elevated">
-                        <Image
-                          src={srv.image_url}
-                          alt={srv.name}
-                          fill
-                          sizes="32px"
-                          className="object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/80 text-accent">
-                        <ServiceIcon name={srv.icon} className="h-3.5 w-3.5" />
-                      </span>
-                    )}
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/80 text-accent">
+                      <ServiceIcon name={srv.icon} className="h-3.5 w-3.5" />
+                    </span>
                     <span className="text-sm font-bold text-text">{srv.name}</span>
                   </div>
                   {srv.description ? (

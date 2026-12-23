@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { ServiceIcon, TRADE_ICONS } from "@/components/ui/ServiceIcon";
 
 interface IconPickerProps {
@@ -8,7 +9,7 @@ interface IconPickerProps {
   name?: string;
 }
 
-export function IconPicker({
+export const IconPicker = memo(function IconPicker({
   value,
   onChange,
   name = "icon",
@@ -44,4 +45,4 @@ export function IconPicker({
       </div>
     </div>
   );
-}
+});

@@ -132,7 +132,9 @@ export function AdminSidebar() {
                   <Link
                     key={item.href}
                     href={item.href}
+                    prefetch={false}
                     onClick={() => setDrawerOpen(false)}
+                    aria-current={isActive ? "page" : undefined}
                     className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
                       isActive
                         ? "bg-primary font-semibold text-accent"
@@ -208,7 +210,9 @@ export function AdminSidebar() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 title={isCollapsed ? item.label : undefined}
+                aria-current={isActive ? "page" : undefined}
                 className={`flex items-center rounded-xl py-2.5 text-sm font-medium transition-colors ${
                   isCollapsed ? "justify-center px-2" : "gap-2.5 px-3"
                 } ${

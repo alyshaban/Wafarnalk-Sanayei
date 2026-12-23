@@ -58,7 +58,7 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
       {/* Header + Filter Buttons */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-base font-bold text-text">إحصائيات الفترة</h2>
           <p className="text-[11px] text-muted sm:text-xs">
@@ -69,7 +69,7 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
         <div
           role="tablist"
           aria-label="تحديد الفترة الزمنية"
-          className="inline-flex rounded-xl border border-border bg-bg p-1"
+          className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border bg-bg p-1"
         >
           {RANGE_OPTIONS.map((option) => {
             const isActive = option.value === range;
@@ -80,7 +80,7 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setRange(option.value)}
-                className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors sm:px-3 sm:text-xs ${
+                className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors sm:px-3 sm:text-xs ${
                   isActive
                     ? "bg-primary text-accent"
                     : "text-muted hover:text-text"
@@ -137,46 +137,56 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
           لا توجد زيارات أو ضغطات مسجلة خلال {activeRangeLabel} حتى الآن.
         </div>
       ) : (
-        <div className="flex h-44 w-full items-end gap-1 pt-2 sm:h-48 sm:gap-1.5">
-          {filtered.map((point, index) => {
-            const visitH = Math.round((point.visits / maxVal) * 100);
-            const clickH = Math.round((point.whatsappClicks / maxVal) * 100);
-            const showLabel =
-              index % showLabelEvery === 0 || index === filtered.length - 1;
+        <div className="w-full overflow-x-auto pb-2">
+          <div
+            className={`flex h-44 items-end gap-1 pt-2 sm:h-48 sm:w-full sm:gap-1.5 ${
+              range === 7
+                ? "w-full"
+                : range === 14
+                  ? "w-[200%] sm:w-full"
+                  : "w-[420%] sm:w-full"
+            }`}
+          >
+            {filtered.map((point, index) => {
+              const visitH = Math.round((point.visits / maxVal) * 100);
+              const clickH = Math.round((point.whatsappClicks / maxVal) * 100);
+              const showLabel =
+                index % showLabelEvery === 0 || index === filtered.length - 1;
 
-            return (
-              <div
-                key={point.date}
-                className="flex min-w-0 flex-1 flex-col items-center gap-1.5"
-              >
-                <div className="flex h-32 w-full items-end justify-center gap-0.5 sm:h-36 sm:gap-1">
-                  <div
-                    title={`${point.date} — زيارات: ${point.visits}`}
-                    style={{
-                      height: `${point.visits > 0 ? Math.max(visitH, 8) : 2}%`,
-                    }}
-                    className={`rounded-t bg-secondary transition-all ${
-                      range === 30 ? "w-1 sm:w-2" : "w-2 sm:w-3"
-                    }`}
-                  />
-                  <div
-                    title={`${point.date} — WhatsApp: ${point.whatsappClicks}`}
-                    style={{
-                      height: `${
-                        point.whatsappClicks > 0 ? Math.max(clickH, 8) : 2
-                      }%`,
-                    }}
-                    className={`rounded-t bg-accent transition-all ${
-                      range === 30 ? "w-1 sm:w-2" : "w-2 sm:w-3"
-                    }`}
-                  />
+              return (
+                <div
+                  key={point.date}
+                  className="flex min-w-0 flex-1 flex-col items-center gap-1.5"
+                >
+                  <div className="flex h-32 w-full items-end justify-center gap-0.5 sm:h-36 sm:gap-1">
+                    <div
+                      title={`${point.date} — زيارات: ${point.visits}`}
+                      style={{
+                        height: `${point.visits > 0 ? Math.max(visitH, 8) : 2}%`,
+                      }}
+                      className={`rounded-t bg-secondary transition-all ${
+                        range === 30 ? "w-2 sm:w-2" : "w-2.5 sm:w-3"
+                      }`}
+                    />
+                    <div
+                      title={`${point.date} — WhatsApp: ${point.whatsappClicks}`}
+                      style={{
+                        height: `${
+                          point.whatsappClicks > 0 ? Math.max(clickH, 8) : 2
+                        }%`,
+                      }}
+                      className={`rounded-t bg-accent transition-all ${
+                        range === 30 ? "w-2 sm:w-2" : "w-2.5 sm:w-3"
+                      }`}
+                    />
+                  </div>
+                  <span className="h-3.5 whitespace-nowrap text-[9px] text-muted sm:text-[10px]">
+                    {showLabel ? point.date.slice(5) : ""}
+                  </span>
                 </div>
-                <span className="h-3.5 text-[9px] text-muted sm:text-[10px]">
-                  {showLabel ? point.date.slice(5) : ""}
-                </span>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       )}
     </section>
