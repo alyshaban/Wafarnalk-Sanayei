@@ -1,11 +1,15 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 interface GlobalErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
 export default function GlobalError({ reset }: GlobalErrorProps) {
+  const router = useRouter();
+
   return (
     <html lang="ar" dir="rtl" className="dark">
       <body
@@ -72,7 +76,7 @@ export default function GlobalError({ reset }: GlobalErrorProps) {
             </button>
             <button
               type="button"
-              onClick={() => window.location.assign("/")}
+              onClick={() => router.push("/")}
               style={{
                 cursor: "pointer",
                 borderRadius: "12px",
