@@ -4,7 +4,8 @@
 
 🔗 **الرابط المباشر (Live Demo):** [https://wafarnalk-sanayei.vercel.app/](https://wafarnalk-sanayei.vercel.app/)
 
----
+---<img width="1200" height="630" alt="og-image" src="https://github.com/user-attachments/assets/1b931b6d-9653-4b8b-847b-daf706186ee6" />
+
 
 ## ✨ المميزات الرئيسية
 
