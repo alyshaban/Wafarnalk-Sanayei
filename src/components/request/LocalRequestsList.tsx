@@ -38,7 +38,7 @@ export function LocalRequestsList() {
       <div className="flex items-start gap-2.5 rounded-2xl border border-border bg-surface p-4 text-xs leading-relaxed text-muted">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
         <p>
-          تُحفظ هذه الطلبات محلياً على جهازك فقط لمدة 15 يوماً. عند مسح بيانات المتصفح أو استخدام جهاز آخر فلن تظهر الطلبات السابقة.
+          تُحفظ هذه الطلبات محلياً على جهازك فقط لمدة 30 يوماً. عند مسح بيانات المتصفح أو استخدام جهاز آخر فلن تظهر الطلبات السابقة.
         </p>
       </div>
 
@@ -46,7 +46,7 @@ export function LocalRequestsList() {
         <div className="rounded-2xl border border-border bg-surface p-8 text-center">
           <p className="text-base font-semibold text-text">لا توجد طلبات محفوظة حالياً</p>
           <p className="mt-1.5 text-sm text-muted">
-            عند تقديم أي طلب عبر المنصة ستجد نسخة منه هنا لمدة 15 يوماً.
+            عند تقديم أي طلب عبر المنصة ستجد نسخة منه هنا لمدة 30 يوماً.
           </p>
           <Link
             href="/request"
