@@ -1,10 +1,13 @@
+import { memo } from "react";
 import { AlertCircle } from "lucide-react";
 
 interface RequestPreviewProps {
   message: string;
 }
 
-export function RequestPreview({ message }: RequestPreviewProps) {
+export const RequestPreview = memo(function RequestPreview({
+  message,
+}: RequestPreviewProps) {
   return (
     <div
       id="request-preview"
@@ -17,7 +20,7 @@ export function RequestPreview({ message }: RequestPreviewProps) {
         </h2>
       </div>
 
-      <pre className="whitespace-pre-wrap break-words rounded-xl border border-border bg-bg p-4 font-sans text-sm leading-relaxed text-text">
+      <pre className="whitespace-pre-wrap wrap-break-word rounded-xl border border-border bg-bg p-4 font-sans text-sm leading-relaxed text-text">
         {message}
       </pre>
 
@@ -26,4 +29,4 @@ export function RequestPreview({ message }: RequestPreviewProps) {
       </p>
     </div>
   );
-}
+});

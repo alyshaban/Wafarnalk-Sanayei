@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { requireAdminAction } from "@/features/admin/auth";
+import { CACHE_TAGS } from "@/features/public/queries";
 
 const slugRegex = /^[a-z0-9-]+$/;
 
@@ -67,16 +68,45 @@ const settingsSchema = z.object({
   }),
 });
 
-function revalidatePublicAndAdmin() {
+type CacheTagKey = keyof typeof CACHE_TAGS;
+
+function revalidatePublicTags(tags: CacheTagKey[], includeSitemap = false) {
+  for (const tagKey of tags) {
+    revalidateTag(CACHE_TAGS[tagKey], { expire: 0 });
+  }
   revalidatePath("/");
-  revalidatePath("/categories");
-  revalidatePath("/request");
+  if (tags.includes("categories") || tags.includes("services")) {
+    revalidatePath("/categories");
+    revalidatePath("/categories/[slug]", "page");
+  }
+  if (
+    tags.includes("categories") ||
+    tags.includes("services") ||
+    tags.includes("areas") ||
+    tags.includes("settings")
+  ) {
+    revalidatePath("/request");
+  }
+  if (includeSitemap) {
+    revalidatePath("/sitemap.xml");
+  }
+}
+
+function revalidateAdminPaths() {
   revalidatePath("/admin/dashboard");
   revalidatePath("/admin/categories");
   revalidatePath("/admin/services");
   revalidatePath("/admin/areas");
   revalidatePath("/admin/faq");
   revalidatePath("/admin/settings");
+}
+
+function revalidatePublicAndAdmin(
+  tags: CacheTagKey[] = ["categories", "services", "areas", "faqs", "settings"],
+  includeSitemap = false
+) {
+  revalidatePublicTags(tags, includeSitemap);
+  revalidateAdminPaths();
 }
 
 // Categories
@@ -103,7 +133,7 @@ export async function createCategoryAction(formData: FormData) {
   });
 
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["categories", "services"], true);
 }
 
 export async function updateCategoryAction(id: string, formData: FormData) {
@@ -132,7 +162,7 @@ export async function updateCategoryAction(id: string, formData: FormData) {
     .eq("id", id);
 
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["categories", "services"], true);
 }
 
 export async function toggleCategoryActiveAction(id: string, nextState: boolean) {
@@ -143,7 +173,7 @@ export async function toggleCategoryActiveAction(id: string, nextState: boolean)
     .eq("id", id);
 
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["categories", "services"], true);
 }
 
 export async function deleteCategoryAction(id: string) {
@@ -153,7 +183,7 @@ export async function deleteCategoryAction(id: string) {
   const { error } = await supabase.from("categories").delete().eq("id", id);
 
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["categories", "services"], true);
 }
 
 // Services
@@ -184,7 +214,7 @@ export async function createServiceAction(formData: FormData) {
   });
 
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["services"], true);
 }
 
 export async function updateServiceAction(id: string, formData: FormData) {
@@ -217,7 +247,7 @@ export async function updateServiceAction(id: string, formData: FormData) {
     .eq("id", id);
 
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["services"], true);
 }
 
 export async function toggleServiceActiveAction(id: string, nextState: boolean) {
@@ -228,7 +258,7 @@ export async function toggleServiceActiveAction(id: string, nextState: boolean) 
     .eq("id", id);
 
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["services"], true);
 }
 
 export async function toggleServiceFeaturedAction(
@@ -246,7 +276,7 @@ export async function toggleServiceFeaturedAction(
 
   const { error } = await supabase.from("services").update(payload).eq("id", id);
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["services"]);
 }
 
 export async function deleteServiceAction(id: string) {
@@ -254,7 +284,7 @@ export async function deleteServiceAction(id: string) {
   const { error } = await supabase.from("services").delete().eq("id", id);
 
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["services"], true);
 }
 
 // Areas
@@ -268,7 +298,7 @@ export async function createAreaAction(formData: FormData) {
 
   const { error } = await supabase.from("areas").insert(parsed);
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["areas"]);
 }
 
 export async function updateAreaAction(id: string, formData: FormData) {
@@ -281,7 +311,7 @@ export async function updateAreaAction(id: string, formData: FormData) {
 
   const { error } = await supabase.from("areas").update(parsed).eq("id", id);
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["areas"]);
 }
 
 export async function toggleAreaActiveAction(id: string, nextState: boolean) {
@@ -292,7 +322,7 @@ export async function toggleAreaActiveAction(id: string, nextState: boolean) {
     .eq("id", id);
 
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["areas"]);
 }
 
 export async function deleteAreaAction(id: string) {
@@ -300,7 +330,7 @@ export async function deleteAreaAction(id: string) {
   const { error } = await supabase.from("areas").delete().eq("id", id);
 
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["areas"]);
 }
 
 // FAQs
@@ -315,7 +345,7 @@ export async function createFaqAction(formData: FormData) {
 
   const { error } = await supabase.from("faqs").insert(parsed);
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["faqs"]);
 }
 
 export async function updateFaqAction(id: string, formData: FormData) {
@@ -329,7 +359,7 @@ export async function updateFaqAction(id: string, formData: FormData) {
 
   const { error } = await supabase.from("faqs").update(parsed).eq("id", id);
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["faqs"]);
 }
 
 export async function toggleFaqActiveAction(id: string, nextState: boolean) {
@@ -340,14 +370,14 @@ export async function toggleFaqActiveAction(id: string, nextState: boolean) {
     .eq("id", id);
 
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["faqs"]);
 }
 
 export async function deleteFaqAction(id: string) {
   const { supabase } = await requireAdminAction();
   const { error } = await supabase.from("faqs").delete().eq("id", id);
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["faqs"]);
 }
 
 // Project Settings
@@ -369,7 +399,7 @@ export async function updateSettingsAction(formData: FormData) {
     .eq("id", 1);
 
   if (error) throw new Error(error.message);
-  revalidatePublicAndAdmin();
+  revalidatePublicAndAdmin(["settings"]);
 }
 
 export async function signOutAdminAction() {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getPublicCategories } from "@/features/public/queries";
 import { CategoryGridCard } from "@/components/services/CategoryGridCard";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "التصنيفات",

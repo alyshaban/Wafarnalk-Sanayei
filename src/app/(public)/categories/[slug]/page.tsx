@@ -10,7 +10,12 @@ import {
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 import { CategoryServiceSelector } from "@/components/services/CategoryServiceSelector";
 
-export const revalidate = 60;
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const categories = await getPublicCategories();
+  return categories.map((category) => ({ slug: category.slug }));
+}
 
 interface CategoryDetailPageProps {
   params: Promise<{ slug: string }>;

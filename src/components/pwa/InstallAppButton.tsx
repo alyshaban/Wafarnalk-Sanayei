@@ -140,7 +140,7 @@ export function InstallAppButton({
           role="dialog"
           aria-modal="true"
           aria-label="طريقة تثبيت التطبيق"
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+          className="fixed inset-0 z-60 flex items-center justify-center p-4"
         >
           <div
             aria-hidden="true"

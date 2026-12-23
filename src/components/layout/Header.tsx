@@ -16,6 +16,7 @@ const NAV_LINKS: HeaderNavLink[] = [
   { href: "/categories", label: "التصنيفات والخدمات" },
   { href: "/request", label: "طلب خدمة" },
   { href: "/my-requests", label: "طلباتي السابقة" },
+  { href: "/#about", label: "من نحن" },
 ];
 
 export function Header({ projectName }: HeaderProps) {

@@ -42,12 +42,12 @@ export function FeaturedServicesSection({
               خدمات سريعة للأعطال الشائعة
             </h2>
             <p className="mt-1 text-xs text-muted sm:text-sm">
-              اضغط على الخدمة لعرض التفاصيل أو انتقل مباشرة إلى نموذج الطلب
+              اضغط على الخدمة المطلوبة للانتقال مباشرة إلى نموذج الطلب
             </p>
           </div>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
+        <div className="no-scrollbar flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
           {visibleServices.map((service) => {
             const categoryName = categoryNameMap.get(service.category_id) ?? "";
 
@@ -58,27 +58,21 @@ export function FeaturedServicesSection({
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <Link
-                      href={`/services/${service.slug}`}
-                      aria-label={`تفاصيل ${service.name}`}
-                      className="shrink-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                    >
-                      {service.image_url ? (
-                        <div className="relative h-9 w-9 overflow-hidden rounded-xl border border-border bg-surface-elevated sm:h-10 sm:w-10">
-                          <Image
-                            src={service.image_url}
-                            alt={service.name}
-                            fill
-                            sizes="40px"
-                            className="object-cover"
-                          />
-                        </div>
-                      ) : (
-                        <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-accent sm:h-10 sm:w-10">
-                          <ServiceIcon name={service.icon} className="h-4 w-4 sm:h-5 sm:w-5" />
-                        </div>
-                      )}
-                    </Link>
+                    {service.image_url ? (
+                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-border bg-surface-elevated sm:h-10 sm:w-10">
+                        <Image
+                          src={service.image_url}
+                          alt={service.name}
+                          fill
+                          sizes="40px"
+                          className="object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-accent sm:h-10 sm:w-10">
+                        <ServiceIcon name={service.icon} className="h-4 w-4 sm:h-5 sm:w-5" />
+                      </div>
+                    )}
 
                     {categoryName ? (
                       <span className="rounded-lg border border-border bg-bg px-2 py-0.5 text-[11px] font-medium text-muted">
@@ -88,12 +82,7 @@ export function FeaturedServicesSection({
                   </div>
 
                   <h3 className="mt-3 truncate text-sm font-bold text-text sm:text-base">
-                    <Link
-                      href={`/services/${service.slug}`}
-                      className="transition-colors hover:text-accent"
-                    >
-                      {service.name}
-                    </Link>
+                    {service.name}
                   </h3>
 
                   {service.description ? (

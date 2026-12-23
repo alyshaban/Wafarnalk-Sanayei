@@ -1,16 +1,10 @@
 import type { MetadataRoute } from "next";
-import {
-  getPublicCategories,
-  getPublicServices,
-} from "@/features/public/queries";
+import { getPublicCategories } from "@/features/public/queries";
 import { SITE_URL } from "@/lib/config/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const [categories, services] = await Promise.all([
-    getPublicCategories(),
-    getPublicServices(),
-  ]);
+  const categories = await getPublicCategories();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
@@ -25,12 +19,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const serviceRoutes: MetadataRoute.Sitemap = services.map((srv) => ({
-    url: `${SITE_URL}/services/${srv.slug}`,
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }));
-
-  return [...staticRoutes, ...categoryRoutes, ...serviceRoutes];
+  return [...staticRoutes, ...categoryRoutes];
 }

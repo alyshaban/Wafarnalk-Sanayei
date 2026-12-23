@@ -9,12 +9,13 @@ import { CategoriesSection } from "@/components/home/CategoriesSection";
 import { FeaturedServicesSection } from "@/components/home/FeaturedServicesSection";
 import { HowItWorksSection } from "@/components/home/HowItWorksSection";
 import { WhyChooseUsSection } from "@/components/home/WhyChooseUsSection";
+import { AboutSection } from "@/components/home/AboutSection";
 import { FaqSection } from "@/components/home/FaqSection";
 import { CtaSection } from "@/components/home/CtaSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/config/site";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function HomePage() {
   const [settings, categories, services, faqs] = await Promise.all([
@@ -67,6 +68,7 @@ export default async function HomePage() {
       <FeaturedServicesSection services={services} categories={categories} />
       <HowItWorksSection />
       <WhyChooseUsSection />
+      <AboutSection />
       <FaqSection faqs={faqs} />
       <CtaSection />
     </>

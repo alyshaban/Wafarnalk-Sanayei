@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import {
   getProjectSettings,
@@ -5,10 +6,9 @@ import {
   getPublicCategories,
   getPublicServices,
 } from "@/features/public/queries";
-import { OTHER_SERVICE_VALUE } from "@/lib/validations/request";
 import { ServiceRequestForm } from "@/components/request/ServiceRequestForm";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "طلب خدمة",
@@ -23,36 +23,36 @@ export const metadata: Metadata = {
   },
 };
 
-interface RequestPageProps {
-  searchParams: Promise<{
-    category?: string;
-    service?: string;
-    reuse?: string;
-  }>;
+function FormFallback() {
+  return (
+    <div
+      role="status"
+      aria-label="جاري تجهيز نموذج الطلب"
+      className="h-96 animate-pulse rounded-2xl border border-border bg-surface"
+    />
+  );
 }
 
-export default async function RequestPage({ searchParams }: RequestPageProps) {
-  const [{ category, service, reuse }, categories, services, areas, settings] =
-    await Promise.all([
-      searchParams,
-      getPublicCategories(),
-      getPublicServices(),
-      getPublicAreas(),
-      getProjectSettings(),
-    ]);
+export default async function RequestPage() {
+  const [categories, services, areas, settings] = await Promise.all([
+    getPublicCategories(),
+    getPublicServices(),
+    getPublicAreas(),
+    getProjectSettings(),
+  ]);
 
-  const validCategoryId =
-    category && categories.some((c) => c.id === category) ? category : "";
-
-  const validServiceId =
-    validCategoryId &&
-    service &&
-    (service === OTHER_SERVICE_VALUE ||
-      services.some(
-        (s) => s.id === service && s.category_id === validCategoryId
-      ))
-      ? service
-      : "";
+  // Send only the minimal fields required by the form (payload normalization)
+  const minimalCategories = categories.map(({ id, name }) => ({ id, name }));
+  const minimalServices = services.map(({ id, category_id, name }) => ({
+    id,
+    category_id,
+    name,
+  }));
+  const minimalAreas = areas.map(({ id, name }) => ({ id, name }));
+  const minimalSettings = {
+    project_name: settings.project_name,
+    whatsapp_number: settings.whatsapp_number,
+  };
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
@@ -63,15 +63,14 @@ export default async function RequestPage({ searchParams }: RequestPageProps) {
         </p>
       </div>
 
-      <ServiceRequestForm
-        categories={categories}
-        services={services}
-        areas={areas}
-        settings={settings}
-        initialCategoryId={validCategoryId}
-        initialServiceId={validServiceId}
-        reuseRequestId={reuse ?? ""}
-      />
+      <Suspense fallback={<FormFallback />}>
+        <ServiceRequestForm
+          categories={minimalCategories}
+          services={minimalServices}
+          areas={minimalAreas}
+          settings={minimalSettings}
+        />
+      </Suspense>
     </div>
   );
 }

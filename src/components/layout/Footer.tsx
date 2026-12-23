@@ -69,7 +69,7 @@ export function Footer({ projectName, whatsappNumber, socialLinks }: FooterProps
           <p className="max-w-xs text-sm leading-relaxed text-muted">
             منصة محلية في محافظة السويس لطلب خدمات الصيانة والإصلاح المنزلي بسهولة ومباشرة عبر WhatsApp.
           </p>
-          <div className="max-w-[200px] pt-1">
+          <div className="max-w-50 pt-1">
             <InstallAppButton label="تثبيت التطبيق" />
           </div>
         </div>
@@ -95,6 +95,11 @@ export function Footer({ projectName, whatsappNumber, socialLinks }: FooterProps
             <li>
               <Link href="/my-requests" className="transition-colors hover:text-accent">
                 طلباتي السابقة
+              </Link>
+            </li>
+            <li>
+              <Link href="/#about" className="transition-colors hover:text-accent">
+                من نحن
               </Link>
             </li>
           </ul>

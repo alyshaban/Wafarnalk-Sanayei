@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useForm, useWatch, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ExternalLink, Eye, EyeOff, MessageCircle } from "lucide-react";
 import {
@@ -25,32 +26,106 @@ import {
 } from "@/features/requests/local-history";
 import { trackAnalyticsEvent } from "@/features/analytics/client-tracker";
 import { RequestPreview } from "@/components/request/RequestPreview";
-import type {
-  ProjectSettings,
-  PublicArea,
-  PublicCategory,
-  PublicService,
-} from "@/types/database";
+
+export interface RequestCategoryOption {
+  id: string;
+  name: string;
+}
+
+export interface RequestServiceOption {
+  id: string;
+  category_id: string;
+  name: string;
+}
+
+export interface RequestAreaOption {
+  id: string;
+  name: string;
+}
+
+export interface RequestSettingsOption {
+  project_name: string;
+  whatsapp_number: string;
+}
 
 interface ServiceRequestFormProps {
-  categories: PublicCategory[];
-  services: PublicService[];
-  areas: PublicArea[];
-  settings: ProjectSettings;
-  initialCategoryId?: string;
-  initialServiceId?: string;
-  reuseRequestId?: string;
+  categories: RequestCategoryOption[];
+  services: RequestServiceOption[];
+  areas: RequestAreaOption[];
+  settings: RequestSettingsOption;
 }
+
+const FieldCharCounter = memo(function FieldCharCounter({
+  control,
+  name,
+  max,
+}: {
+  control: Control<ServiceRequestInput>;
+  name: "problemDescription" | "detailedAddress";
+  max: number;
+}) {
+  const value = useWatch({ control, name });
+  const length = (value ?? "").length;
+  return (
+    <span className="text-[11px] text-muted" dir="ltr">
+      {length}/{max}
+    </span>
+  );
+});
+
+const LiveRequestPreview = memo(function LiveRequestPreview({
+  control,
+  categoryMap,
+  serviceMap,
+  areaMap,
+  settings,
+}: {
+  control: Control<ServiceRequestInput>;
+  categoryMap: Map<string, string>;
+  serviceMap: Map<string, string>;
+  areaMap: Map<string, string>;
+  settings: RequestSettingsOption;
+}) {
+  const watched = useWatch({ control });
+
+  const message = useMemo(() => {
+    const safeInput: ServiceRequestInput = {
+      customerName: watched.customerName ?? "",
+      categoryId: watched.categoryId ?? "",
+      serviceId: watched.serviceId ?? "",
+      customServiceName: watched.customServiceName ?? "",
+      problemDescription: watched.problemDescription ?? "",
+      mobileNumber: watched.mobileNumber ?? "",
+      areaId: watched.areaId ?? "",
+      customAreaName: watched.customAreaName ?? "",
+      detailedAddress: watched.detailedAddress ?? "",
+    };
+
+    return buildWhatsAppMessage(
+      safeInput,
+      {
+        categoryName: categoryMap.get(safeInput.categoryId) ?? "غير محدد",
+        serviceName: serviceMap.get(safeInput.serviceId) ?? "غير محدد",
+        areaName: areaMap.get(safeInput.areaId) ?? "غير محدد",
+      },
+      settings
+    );
+  }, [watched, categoryMap, serviceMap, areaMap, settings]);
+
+  return <RequestPreview message={message} />;
+});
 
 export function ServiceRequestForm({
   categories,
   services,
   areas,
   settings,
-  initialCategoryId = "",
-  initialServiceId = "",
-  reuseRequestId = "",
 }: ServiceRequestFormProps) {
+  const searchParams = useSearchParams();
+  const initialCategoryId = searchParams.get("category") ?? "";
+  const initialServiceId = searchParams.get("service") ?? "";
+  const reuseRequestId = searchParams.get("reuse") ?? "";
+
   const [showPreview, setShowPreview] = useState(false);
   const [lastWhatsAppUrl, setLastWhatsAppUrl] = useState<string | null>(null);
   const [popupBlocked, setPopupBlocked] = useState(false);
@@ -131,12 +206,10 @@ export function ServiceRequestForm({
     });
   }, [reuseRequestId, categories, services, areas, reset]);
 
-  const watched = useWatch({ control });
-  const selectedCategoryId = watched.categoryId ?? "";
-  const selectedServiceId = watched.serviceId ?? "";
-  const selectedAreaId = watched.areaId ?? "";
-  const problemLength = (watched.problemDescription ?? "").length;
-  const addressLength = (watched.detailedAddress ?? "").length;
+  // Subscribe only to the 3 fields that control conditional UI / cascading options
+  const selectedCategoryId = useWatch({ control, name: "categoryId" }) ?? "";
+  const selectedServiceId = useWatch({ control, name: "serviceId" }) ?? "";
+  const selectedAreaId = useWatch({ control, name: "areaId" }) ?? "";
 
   const filteredServices = useMemo(
     () => services.filter((s) => s.category_id === selectedCategoryId),
@@ -161,39 +234,6 @@ export function ServiceRequestForm({
     return map;
   }, [areas]);
 
-  const liveMessage = useMemo(() => {
-    const safeInput: ServiceRequestInput = {
-      customerName: watched.customerName ?? "",
-      categoryId: selectedCategoryId,
-      serviceId: selectedServiceId,
-      customServiceName: watched.customServiceName ?? "",
-      problemDescription: watched.problemDescription ?? "",
-      mobileNumber: watched.mobileNumber ?? "",
-      areaId: selectedAreaId,
-      customAreaName: watched.customAreaName ?? "",
-      detailedAddress: watched.detailedAddress ?? "",
-    };
-
-    return buildWhatsAppMessage(
-      safeInput,
-      {
-        categoryName: categoryMap.get(selectedCategoryId) ?? "غير محدد",
-        serviceName: serviceMap.get(selectedServiceId) ?? "غير محدد",
-        areaName: areaMap.get(selectedAreaId) ?? "غير محدد",
-      },
-      settings
-    );
-  }, [
-    watched,
-    selectedCategoryId,
-    selectedServiceId,
-    selectedAreaId,
-    categoryMap,
-    serviceMap,
-    areaMap,
-    settings,
-  ]);
-
   useEffect(() => {
     if (!showPreview) return;
     const rafId = window.requestAnimationFrame(() => {
@@ -205,9 +245,9 @@ export function ServiceRequestForm({
     return () => window.cancelAnimationFrame(rafId);
   }, [showPreview]);
 
-  const handleTogglePreview = () => {
+  const handleTogglePreview = useCallback(() => {
     setShowPreview((prev) => !prev);
-  };
+  }, []);
 
   const onSubmit = (data: ServiceRequestInput) => {
     const rawContext = {
@@ -402,9 +442,11 @@ export function ServiceRequestForm({
             >
               وصف المشكلة <span className="text-accent">*</span>
             </label>
-            <span className="text-[11px] text-muted" dir="ltr">
-              {problemLength}/{MAX_PROBLEM_DESCRIPTION_LENGTH}
-            </span>
+            <FieldCharCounter
+              control={control}
+              name="problemDescription"
+              max={MAX_PROBLEM_DESCRIPTION_LENGTH}
+            />
           </div>
           <textarea
             id="problemDescription"
@@ -498,9 +540,11 @@ export function ServiceRequestForm({
             >
               العنوان بالتفصيل <span className="text-accent">*</span>
             </label>
-            <span className="text-[11px] text-muted" dir="ltr">
-              {addressLength}/{MAX_DETAILED_ADDRESS_LENGTH}
-            </span>
+            <FieldCharCounter
+              control={control}
+              name="detailedAddress"
+              max={MAX_DETAILED_ADDRESS_LENGTH}
+            />
           </div>
           <input
             id="detailedAddress"
@@ -575,7 +619,15 @@ export function ServiceRequestForm({
       ) : null}
 
       <div ref={previewContainerRef}>
-        {showPreview ? <RequestPreview message={liveMessage} /> : null}
+        {showPreview ? (
+          <LiveRequestPreview
+            control={control}
+            categoryMap={categoryMap}
+            serviceMap={serviceMap}
+            areaMap={areaMap}
+            settings={settings}
+          />
+        ) : null}
       </div>
     </form>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -48,13 +49,20 @@ export function HeaderMobileMenu({ links }: { links: HeaderNavLink[] }) {
 
   useEffect(() => {
     if (!mobileOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMobileOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [mobileOpen]);
 
   return (
@@ -70,52 +78,55 @@ export function HeaderMobileMenu({ links }: { links: HeaderNavLink[] }) {
         {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
 
-      {mobileOpen ? (
-        <div className="md:hidden">
-          <div
-            aria-hidden="true"
-            onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 top-16 z-40 bg-black/50 backdrop-blur-[1px]"
-          />
-          <nav
-            id="mobile-header-nav"
-            aria-label="قائمة الجوال"
-            className="fixed inset-x-4 top-20 z-50 rounded-2xl border border-border bg-surface p-3 shadow-xl"
-          >
-            <ul className="flex flex-col gap-1.5">
-              {links.map((link) => {
-                const active = isLinkActive(pathname, link.href);
-                return (
-                  <li key={link.href}>
+      {mobileOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div className="md:hidden">
+              <div
+                aria-hidden="true"
+                onClick={() => setMobileOpen(false)}
+                className="fixed inset-0 top-16 z-40 bg-black/50 backdrop-blur-[1px]"
+              />
+              <nav
+                id="mobile-header-nav"
+                aria-label="قائمة الجوال"
+                className="fixed inset-x-4 top-20 z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-3 shadow-xl"
+              >
+                <ul className="flex flex-col gap-1.5">
+                  {links.map((link) => {
+                    const active = isLinkActive(pathname, link.href);
+                    return (
+                      <li key={link.href}>
+                        <Link
+                          href={link.href}
+                          onClick={() => setMobileOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={`block rounded-xl px-3.5 py-2.5 text-sm transition-colors ${
+                            active
+                              ? "bg-surface-elevated font-bold text-accent"
+                              : "font-medium text-text hover:bg-surface-elevated hover:text-accent"
+                          }`}
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                  <li className="mt-1 space-y-2 border-t border-border pt-2">
+                    <InstallAppButton label="تثبيت التطبيق" className="py-2.5 text-sm" />
                     <Link
-                      href={link.href}
+                      href="/request"
                       onClick={() => setMobileOpen(false)}
-                      aria-current={active ? "page" : undefined}
-                      className={`block rounded-xl px-3.5 py-2.5 text-sm transition-colors ${
-                        active
-                          ? "bg-surface-elevated font-bold text-accent"
-                          : "font-medium text-text hover:bg-surface-elevated hover:text-accent"
-                      }`}
+                      className="block rounded-xl bg-accent px-4 py-2.5 text-center text-sm font-bold text-[#17231E] transition-colors hover:bg-accent-light"
                     >
-                      {link.label}
+                      اطلب صنايعي الآن
                     </Link>
                   </li>
-                );
-              })}
-              <li className="mt-1 space-y-2 border-t border-border pt-2">
-                <InstallAppButton label="تثبيت التطبيق" className="py-2.5 text-sm" />
-                <Link
-                  href="/request"
-                  onClick={() => setMobileOpen(false)}
-                  className="block rounded-xl bg-accent px-4 py-2.5 text-center text-sm font-bold text-[#17231E] transition-colors hover:bg-accent-light"
-                >
-                  اطلب صنايعي الآن
-                </Link>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      ) : null}
+                </ul>
+              </nav>
+            </div>,
+            document.body
+          )
+        : null}
     </>
   );
 }
