@@ -11,6 +11,71 @@ const slugRegex = /^[a-z0-9-]+$/;
 const whatsappDigitsRegex = /^\d{8,15}$/;
 const uuidSchema = z.string().uuid("معرّف العنصر غير صالح");
 
+type AdminActionResult = { ok: true } | { ok: false; message: string };
+
+function transliterateArabic(value: string) {
+  const letters: Record<string, string> = {
+    ا: "a", أ: "a", إ: "e", آ: "a", ب: "b", ت: "t", ث: "th", ج: "j", ح: "h", خ: "kh",
+    د: "d", ذ: "dh", ر: "r", ز: "z", س: "s", ش: "sh", ص: "s", ض: "d", ط: "t", ظ: "z",
+    ع: "a", غ: "gh", ف: "f", ق: "q", ك: "k", ل: "l", م: "m", ن: "n", ه: "h", و: "w",
+    ي: "y", ى: "a", ة: "a", ء: "", ئ: "e", ؤ: "o",
+  };
+  return value
+    .toLowerCase()
+    .split("")
+    .map((char) => letters[char] ?? char)
+    .join("")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .replace(/-{2,}/g, "-")
+    .split("-")
+    .filter(Boolean)
+    .slice(0, 3)
+    .join("-");
+}
+
+async function makeServiceSlug(name: string, supabase: Awaited<ReturnType<typeof createClient>>) {
+  let base = "";
+  try {
+    const url = new URL("https://translate.googleapis.com/translate_a/single");
+    url.searchParams.set("client", "gtx");
+    url.searchParams.set("sl", "ar");
+    url.searchParams.set("tl", "en");
+    url.searchParams.set("dt", "t");
+    url.searchParams.set("q", name);
+    const response = await fetch(url, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(4000),
+      cache: "no-store",
+    });
+    if (response.ok) {
+      const payload: unknown = await response.json();
+      if (Array.isArray(payload) && Array.isArray(payload[0])) {
+        const translated = payload[0]
+          .filter((part: unknown): part is unknown[] => Array.isArray(part))
+          .map((part: unknown[]) => (typeof part[0] === "string" ? part[0] : ""))
+          .join(" ");
+        base = translated.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "").split("-").filter(Boolean).slice(0, 3).join("-");
+      }
+    }
+  } catch {
+    // This undocumented endpoint can change or throttle requests; use transliteration as fallback.
+  }
+  base ||= transliterateArabic(name);
+  if (!base) base = `service-${crypto.randomUUID().slice(0, 8)}`;
+
+  for (let suffix = 1; suffix < 100; suffix += 1) {
+    const candidate = suffix === 1 ? base : `${base}-${suffix}`;
+    const { data, error } = await supabase.from("services").select("id").eq("slug", candidate).maybeSingle();
+    if (error) throw new Error("تعذر التحقق من توفر رابط الخدمة. حاول مرة أخرى.");
+    if (!data) return candidate;
+  }
+  throw new Error("تعذر إنشاء رابط فريد للخدمة. غيّر الاسم قليلًا ثم حاول مجددًا.");
+}
+
 const optionalHttpUrlSchema = z
   .string()
   .trim()
@@ -248,22 +313,23 @@ export async function deleteCategoryAction(id: string) {
 
 // Services
 export async function createServiceAction(formData: FormData) {
+  try {
   const { supabase } = await requireAdminAction();
-  const parsed = parseOrThrow(serviceSchema, {
+  const parsed = parseOrThrow(serviceSchema.omit({ slug: true }), {
     category_id: formData.get("category_id"),
     name: formData.get("name"),
-    slug: formData.get("slug"),
     description: formData.get("description") ?? "",
     icon: formData.get("icon") ?? "wrench",
     sort_order: formData.get("sort_order") ?? 0,
     is_active: formData.get("is_active") === "on",
     is_featured: formData.get("is_featured") === "on",
   });
+  const slug = await makeServiceSlug(parsed.name, supabase);
 
   const { error } = await supabase.from("services").insert({
     category_id: parsed.category_id,
     name: parsed.name,
-    slug: parsed.slug,
+    slug,
     description: parsed.description || null,
     icon: parsed.icon || null,
     sort_order: parsed.sort_order,
@@ -271,17 +337,23 @@ export async function createServiceAction(formData: FormData) {
     is_featured: parsed.is_featured,
   });
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    return { ok: false, message: error.code === "23505" ? "توجد خدمة بهذا الرابط بالفعل. حاول مرة أخرى." : "تعذر حفظ الخدمة الآن. راجع البيانات وحاول مرة أخرى." } satisfies AdminActionResult;
+  }
   revalidatePublicAndAdmin(["services"], true);
+  return { ok: true } satisfies AdminActionResult;
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : "تعذر حفظ الخدمة الآن." } satisfies AdminActionResult;
+  }
 }
 
 export async function updateServiceAction(id: string, formData: FormData) {
+  try {
   const validId = parseOrThrow(uuidSchema, id);
   const { supabase } = await requireAdminAction();
-  const parsed = parseOrThrow(serviceSchema, {
+  const parsed = parseOrThrow(serviceSchema.omit({ slug: true }), {
     category_id: formData.get("category_id"),
     name: formData.get("name"),
-    slug: formData.get("slug"),
     description: formData.get("description") ?? "",
     icon: formData.get("icon") ?? "wrench",
     sort_order: formData.get("sort_order") ?? 0,
@@ -289,12 +361,14 @@ export async function updateServiceAction(id: string, formData: FormData) {
     is_featured: formData.get("is_featured") === "on",
   });
 
+  const { data: current, error: lookupError } = await supabase.from("services").select("slug").eq("id", validId).single();
+  if (lookupError || !current) return { ok: false, message: "تعذر العثور على الخدمة المطلوب تعديلها." } satisfies AdminActionResult;
   const { error } = await supabase
     .from("services")
     .update({
       category_id: parsed.category_id,
       name: parsed.name,
-      slug: parsed.slug,
+      slug: current.slug,
       description: parsed.description || null,
       icon: parsed.icon || null,
       sort_order: parsed.sort_order,
@@ -303,8 +377,12 @@ export async function updateServiceAction(id: string, formData: FormData) {
     })
     .eq("id", validId);
 
-  if (error) throw new Error(error.message);
+  if (error) return { ok: false, message: "تعذر حفظ التعديلات الآن. حاول مرة أخرى." } satisfies AdminActionResult;
   revalidatePublicAndAdmin(["services"], true);
+  return { ok: true } satisfies AdminActionResult;
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : "تعذر حفظ التعديلات الآن." } satisfies AdminActionResult;
+  }
 }
 
 export async function toggleServiceActiveAction(id: string, nextState: boolean) {

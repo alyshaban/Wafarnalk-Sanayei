@@ -106,10 +106,15 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
     const targetCategoryId = String(formData.get("category_id") ?? "");
     startTransition(async () => {
       try {
+        let result;
         if (editing) {
-          await updateServiceAction(editing.id, formData);
+          result = await updateServiceAction(editing.id, formData);
         } else {
-          await createServiceAction(formData);
+          result = await createServiceAction(formData);
+        }
+        if (!result.ok) {
+          setErrorMsg(result.message);
+          return;
         }
         if (targetCategoryId) {
           setOpenCategoryIds((prev) => new Set(prev).add(targetCategoryId));
@@ -366,7 +371,7 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
             </select>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-text">
                 اسم الخدمة <span className="text-accent">*</span>
@@ -376,19 +381,6 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
                 required
                 defaultValue={editing?.name ?? ""}
                 placeholder="مثال: كشف تسريبات المياه"
-                className="w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-sm text-text"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-text">
-                Slug (بالإنجليزية) <span className="text-accent">*</span>
-              </label>
-              <input
-                name="slug"
-                required
-                dir="ltr"
-                defaultValue={editing?.slug ?? ""}
-                placeholder="water-leak-repair"
                 className="w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-sm text-text"
               />
             </div>
