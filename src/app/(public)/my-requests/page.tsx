@@ -3,7 +3,7 @@ import { LocalRequestsList } from "@/components/request/LocalRequestsList";
 
 export const metadata: Metadata = {
   title: "طلباتي السابقة",
-  description: "استعراض آخر طلباتك المحفوظة محلياً على جهازك لمدة 15 يوماً.",
+  description: "استعراض آخر طلباتك المحفوظة محلياً على جهازك لمدة 30 يوماً.",
   robots: {
     index: false,
     follow: false,

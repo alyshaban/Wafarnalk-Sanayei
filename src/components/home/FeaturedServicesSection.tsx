@@ -22,7 +22,7 @@ export function FeaturedServicesSection({
     .sort((a, b) => a.sort_order - b.sort_order);
 
   const hasFeatured = featured.length > 0;
-  const visibleServices = (hasFeatured ? featured : services).slice(0, 4);
+  const visibleServices = (hasFeatured ? featured : services).slice(0, 6);
 
   if (visibleServices.length === 0) return null;
 

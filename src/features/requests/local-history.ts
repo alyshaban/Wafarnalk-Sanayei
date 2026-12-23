@@ -1,5 +1,5 @@
 export const LOCAL_REQUESTS_STORAGE_KEY = "ws_requests_v1";
-export const REQUEST_TTL_MS = 15 * 24 * 60 * 60 * 1000; // 15 days
+export const REQUEST_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 export interface LocalRequestRecord {
   id: string;
