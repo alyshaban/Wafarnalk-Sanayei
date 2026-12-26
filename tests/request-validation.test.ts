@@ -15,6 +15,7 @@ const validBase = {
   areaId: "area-1",
   customAreaName: "",
   detailedAddress: "شارع الجيش بجوار مسجد النصر",
+  preferredVisitPeriod: "",
 };
 
 describe("serviceRequestSchema", () => {

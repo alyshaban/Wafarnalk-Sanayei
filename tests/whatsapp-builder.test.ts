@@ -25,17 +25,20 @@ describe("WhatsApp message builder", () => {
         areaId: "a1",
         customAreaName: "",
         detailedAddress: "حي فيصل عمارة 5",
+        preferredVisitPeriod: "",
       },
       { categoryName: "تكييف", serviceName: "صيانة تكييف", areaName: "حي فيصل" },
       settings
     );
 
     expect(msg).not.toContain("رقم الهاتف:");
+    expect(msg).not.toContain("الفترة المناسبة للزيارة:");
+    expect(msg).toContain("الحرفة: تكييف");
     expect(msg).toContain("الاسم: محمود علي");
     expect(msg).toContain("الخدمة: صيانة تكييف");
   });
 
-  it("uses custom service and custom area names when selected", () => {
+  it("uses custom service, custom area names, and preferred visit period when selected", () => {
     const msg = buildWhatsAppMessage(
       {
         customerName: "سارة حسن",
@@ -47,6 +50,7 @@ describe("WhatsApp message builder", () => {
         areaId: OTHER_AREA_VALUE,
         customAreaName: "حي الكويت",
         detailedAddress: "شارع 23 يوليو",
+        preferredVisitPeriod: "morning",
       },
       { categoryName: "سباكة", serviceName: "غير محدد", areaName: "غير محدد" },
       settings
@@ -55,6 +59,7 @@ describe("WhatsApp message builder", () => {
     expect(msg).toContain("رقم الهاتف: 01122334455");
     expect(msg).toContain("الخدمة: تركيب سخان غاز");
     expect(msg).toContain("المنطقة: حي الكويت");
+    expect(msg).toContain("الفترة المناسبة للزيارة: صباحًا (٩ ص – ١٢ ظهرًا)");
   });
 
   it("encodes message properly in wa.me URL", () => {

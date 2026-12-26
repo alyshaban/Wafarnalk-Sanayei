@@ -6,8 +6,8 @@ import {
   type LocalRequestRecord,
 } from "@/features/requests/local-history";
 
-describe("local request history (15-day TTL)", () => {
-  it("filters out expired records older than 15 days", () => {
+describe("local request history (30-day TTL)", () => {
+  it("filters out expired records older than 30 days", () => {
     const now = 1_700_000_000_000;
     const active: LocalRequestRecord = {
       id: "1",
@@ -25,6 +25,7 @@ describe("local request history (15-day TTL)", () => {
       customAreaName: "",
       areaNameSnapshot: "حي السويس",
       detailedAddress: "شارع النيل",
+      preferredVisitPeriod: "",
     };
 
     const expired: LocalRequestRecord = {
