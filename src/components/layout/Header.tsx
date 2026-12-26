@@ -13,7 +13,7 @@ interface HeaderProps {
 
 const NAV_LINKS: HeaderNavLink[] = [
   { href: "/", label: "الرئيسية" },
-  { href: "/categories", label: "التصنيفات والخدمات" },
+  { href: "/categories", label: "الحرف والخدمات" },
   { href: "/request", label: "طلب خدمة" },
   { href: "/my-requests", label: "طلباتي السابقة" },
   { href: "/#about", label: "من نحن" },

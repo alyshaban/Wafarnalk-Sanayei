@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 
 export const TRADE_ICONS = [
-  { key: "briefcase", label: "عام (تصنيف)" },
+  { key: "briefcase", label: "عام (حرفة)" },
   { key: "wrench", label: "صيانة عامة" },
   { key: "zap", label: "كهرباء" },
   { key: "plug", label: "توصيلات وبرايز" },

@@ -64,7 +64,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
         setModalOpen(false);
       } catch (err) {
         setErrorMsg(
-          err instanceof Error ? err.message : "تعذر حفظ التصنيف، تأكد من البيانات."
+          err instanceof Error ? err.message : "تعذر حفظ الحرفة، تأكد من البيانات."
         );
       }
     });
@@ -77,7 +77,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
         await toggleCategoryActiveAction(category.id, !category.is_active);
       } catch (err) {
         setActionError(
-          err instanceof Error ? err.message : "تعذر تحديث حالة التصنيف."
+          err instanceof Error ? err.message : "تعذر تحديث حالة الحرفة."
         );
       }
     });
@@ -92,7 +92,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
         setDeleting(null);
       } catch (err) {
         setActionError(
-          err instanceof Error ? err.message : "تعذر حذف التصنيف."
+          err instanceof Error ? err.message : "تعذر حذف الحرفة."
         );
         setDeleting(null);
       }
@@ -103,9 +103,9 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-text">إدارة التصنيفات</h1>
+          <h1 className="text-2xl font-bold text-text">إدارة الحرف</h1>
           <p className="mt-1 text-xs text-muted">
-            أضف وعدّل التصنيفات واختر الأيقونة المناسبة لكل مهنة.
+            أضف وعدّل الحرف واختر الأيقونة المناسبة لكل مهنة.
           </p>
         </div>
         <button
@@ -114,7 +114,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
           className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-[#17231E] transition-colors hover:bg-accent-light"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>إضافة تصنيف</span>
+          <span>إضافة حرفة</span>
         </button>
       </div>
 
@@ -126,7 +126,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
 
       {categories.length === 0 ? (
         <div className="rounded-2xl border border-border bg-surface p-8 text-center text-sm text-muted">
-          لا توجد تصنيفات مضافة حالياً.
+          لا توجد حرف مضافة حالياً.
         </div>
       ) : (
         <div className="space-y-3">
@@ -184,13 +184,13 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
       {/* Add / Edit Modal */}
       <AdminModal
         isOpen={modalOpen}
-        title={editing ? `تعديل التصنيف: ${editing.name}` : "إضافة تصنيف جديد"}
+        title={editing ? `تعديل الحرفة: ${editing.name}` : "إضافة حرفة جديدة"}
         onClose={() => setModalOpen(false)}
       >
         <form key={editing?.id ?? "new"} action={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-xs font-semibold text-text">
-              اسم التصنيف <span className="text-accent">*</span>
+              اسم الحرفة <span className="text-accent">*</span>
             </label>
             <input
               name="name"
@@ -211,7 +211,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
               name="description"
               rows={2}
               defaultValue={editing?.description ?? ""}
-              placeholder="وصف قصير للتصنيف..."
+              placeholder="وصف قصير للحرفة..."
               className="w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-sm text-text"
             />
           </div>
@@ -256,7 +256,7 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
               disabled={isPending}
               className="rounded-xl bg-accent px-5 py-2 text-sm font-bold text-[#17231E] hover:bg-accent-light disabled:opacity-50"
             >
-              {isPending ? "جاري الحفظ..." : editing ? "حفظ التعديلات" : "إضافة التصنيف"}
+              {isPending ? "جاري الحفظ..." : editing ? "حفظ التعديلات" : "إضافة الحرفة"}
             </button>
           </div>
         </form>
@@ -265,10 +265,10 @@ export function CategoriesManager({ categories }: CategoriesManagerProps) {
       {/* Global Confirm Delete Modal */}
       <ConfirmDeleteModal
         isOpen={Boolean(deleting)}
-        title="تأكيد حذف التصنيف"
+        title="تأكيد حذف الحرفة"
         description={
           deleting
-            ? `هل أنت متأكد من حذف تصنيف «${deleting.name}»؟ سيتم أيضاً حذف جميع الخدمات المرتبطة بهذا التصنيف تلقائياً.`
+            ? `هل أنت متأكد من حذف حرفة «${deleting.name}»؟ سيتم أيضاً حذف جميع الخدمات المرتبطة بهذه الحرفة تلقائياً.`
             : ""
         }
         isLoading={isPending}

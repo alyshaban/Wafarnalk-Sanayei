@@ -48,7 +48,7 @@ export function HeroSection({ projectName }: HeroSectionProps) {
               href="#categories"
               className="inline-flex w-full items-center justify-center rounded-xl border border-border bg-surface px-6 py-3.5 text-base font-semibold text-text transition-colors hover:border-secondary sm:w-auto"
             >
-              تصفح التصنيفات
+              تصفح الحرف
             </Link>
           </div>
 

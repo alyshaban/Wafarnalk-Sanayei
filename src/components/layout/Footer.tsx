@@ -84,7 +84,7 @@ export function Footer({ projectName, whatsappNumber, socialLinks }: FooterProps
             </li>
             <li>
               <Link href="/categories" className="transition-colors hover:text-accent">
-                التصنيفات والخدمات
+                الحرف والخدمات
               </Link>
             </li>
             <li>
@@ -156,6 +156,17 @@ export function Footer({ projectName, whatsappNumber, socialLinks }: FooterProps
 
       <div className="border-t border-border py-4 text-center text-xs text-muted">
         © {year} {projectName}. جميع الحقوق محفوظة.
+        <p className="mt-1.5">
+          تم تطويره بواسطة{" "}
+          <a
+            href="https://www.shabanaly.site"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-text transition-colors hover:text-accent"
+          >
+            Shaban Aly
+          </a>
+        </p>
       </div>
     </footer>
   );

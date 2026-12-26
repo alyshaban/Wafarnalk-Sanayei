@@ -8,6 +8,7 @@ import {
   loadLocalRequests,
   type LocalRequestRecord,
 } from "@/features/requests/local-history";
+import { PREFERRED_VISIT_PERIODS } from "@/lib/validations/request";
 
 export function LocalRequestsList() {
   const [requests, setRequests] = useState<LocalRequestRecord[] | null>(null);
@@ -105,6 +106,11 @@ export function LocalRequestsList() {
                 <p className="mt-2 text-xs text-muted">
                   العنوان: {item.detailedAddress}
                 </p>
+                {item.preferredVisitPeriod ? (
+                  <p className="mt-2 text-xs text-muted">
+                    الفترة المفضلة: {PREFERRED_VISIT_PERIODS[item.preferredVisitPeriod]}
+                  </p>
+                ) : null}
               </article>
             );
           })}

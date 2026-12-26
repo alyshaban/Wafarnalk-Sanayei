@@ -29,7 +29,7 @@ export async function generateMetadata({
 
   if (!category) {
     return {
-      title: "التصنيف غير موجود",
+      title: "الحرفة غير موجودة",
       robots: { index: false, follow: false },
     };
   }
@@ -76,7 +76,7 @@ export default async function CategoryDetailPage({
         className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-text"
       >
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        <span>العودة إلى التصنيفات</span>
+        <span>العودة إلى الحرف</span>
       </Link>
 
       <div className="rounded-2xl border border-border bg-surface p-5 sm:p-7">

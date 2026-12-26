@@ -1,6 +1,7 @@
 import {
   OTHER_AREA_VALUE,
   OTHER_SERVICE_VALUE,
+  PREFERRED_VISIT_PERIODS,
   type ServiceRequestInput,
 } from "@/lib/validations/request";
 import type { ProjectSettings } from "@/types/database";
@@ -54,9 +55,14 @@ export function buildWhatsAppMessage(
 
   lines.push("");
   lines.push("*تفاصيل الخدمة*");
-  lines.push(`التصنيف: ${resolved.categoryName}`);
+  lines.push(`الحرفة: ${resolved.categoryName}`);
   lines.push(`الخدمة: ${resolved.serviceName}`);
   lines.push(`وصف المشكلة: ${input.problemDescription.trim()}`);
+  if (input.preferredVisitPeriod) {
+    lines.push(
+      `الفترة المناسبة للزيارة: ${PREFERRED_VISIT_PERIODS[input.preferredVisitPeriod]}`
+    );
+  }
 
   lines.push("");
   lines.push("*موقع العميل*");

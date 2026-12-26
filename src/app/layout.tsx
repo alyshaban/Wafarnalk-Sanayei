@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     siteName: DEFAULT_PROJECT_NAME,
     title: `${DEFAULT_PROJECT_NAME} | السويس`,
     description:
-      "اختر التصنيف والخدمة المطلوبة في السويس، راجع طلبك، وأرسله مباشرة عبر WhatsApp دون تعقيد.",
+      "اختر الحرفة والخدمة المطلوبة في السويس، راجع طلبك، وأرسله مباشرة عبر WhatsApp دون تعقيد.",
     locale: "ar_EG",
     type: "website",
     images: [
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${DEFAULT_PROJECT_NAME} | السويس`,
     description:
-      "اختر التصنيف والخدمة المطلوبة في السويس، راجع طلبك، وأرسله مباشرة عبر WhatsApp.",
+      "اختر الحرفة والخدمة المطلوبة في السويس، راجع طلبك، وأرسله مباشرة عبر WhatsApp.",
     images: ["/og-image.jpg"],
   },
 };

@@ -17,6 +17,7 @@ export interface LocalRequestRecord {
   customAreaName: string;
   areaNameSnapshot: string;
   detailedAddress: string;
+  preferredVisitPeriod: "" | "morning" | "midday" | "afternoon" | "evening" | "flexible";
 }
 
 interface StoredRequestsEnvelope {

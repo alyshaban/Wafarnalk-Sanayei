@@ -8,9 +8,9 @@ export default function CategoryNotFound() {
         <div className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-accent">
           <LayoutGrid className="h-6 w-6" aria-hidden="true" />
         </div>
-        <h1 className="text-2xl font-bold text-text">هذا التصنيف غير متاح حالياً</h1>
+        <h1 className="text-2xl font-bold text-text">هذه الحرفة غير متاحة حالياً</h1>
         <p className="mt-2.5 text-sm leading-relaxed text-muted">
-          ربما تم تعطيل هذا التصنيف أو تغيّر رابطه. يمكنك تصفح باقي التصنيفات النشطة أو تقديم طلب خدمة مباشرة.
+          ربما تم تعطيل هذه الحرفة أو تغيّر رابطها. يمكنك تصفح باقي الحرف النشطة أو تقديم طلب خدمة مباشرة.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
@@ -18,7 +18,7 @@ export default function CategoryNotFound() {
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-[#17231E] hover:bg-accent-light"
           >
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            <span>كل التصنيفات</span>
+            <span>كل الحرف</span>
           </Link>
           <Link
             href="/request"

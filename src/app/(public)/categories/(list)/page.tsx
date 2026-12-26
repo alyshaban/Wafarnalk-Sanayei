@@ -5,15 +5,15 @@ import { CategoryGridCard } from "@/components/services/CategoryGridCard";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "التصنيفات",
-  description: "تصفح جميع تصنيفات الصيانة والإصلاح المتاحة في محافظة السويس.",
+  title: "الحرف",
+  description: "تصفح جميع حرف الصيانة والإصلاح المتاحة في محافظة السويس.",
   alternates: {
     canonical: "/categories",
   },
   openGraph: {
     url: "/categories",
-    title: "التصنيفات | وفرنالك صنايعي",
-    description: "تصفح جميع تصنيفات الصيانة والإصلاح المتاحة في محافظة السويس.",
+    title: "الحرف | وفرنالك صنايعي",
+    description: "تصفح جميع حرف الصيانة والإصلاح المتاحة في محافظة السويس.",
   },
 };
 
@@ -23,15 +23,15 @@ export default async function CategoriesPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-text sm:text-3xl">جميع التصنيفات</h1>
+        <h1 className="text-2xl font-bold text-text sm:text-3xl">جميع الحرف</h1>
         <p className="mt-1.5 text-sm text-muted sm:text-base">
-          اختر التصنيف المطلوب لاختيار الخدمة وتقديم طلبك
+          اختر الحرفة المطلوبة لاختيار الخدمة وتقديم طلبك
         </p>
       </div>
 
       {categories.length === 0 ? (
         <div className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">
-          لا توجد تصنيفات نشطة حالياً.
+          لا توجد حرف نشطة حالياً.
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">

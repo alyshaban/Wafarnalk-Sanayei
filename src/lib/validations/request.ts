@@ -8,6 +8,14 @@ export const MAX_CUSTOM_AREA_LENGTH = 80;
 export const MAX_PROBLEM_DESCRIPTION_LENGTH = 1000;
 export const MAX_DETAILED_ADDRESS_LENGTH = 300;
 
+export const PREFERRED_VISIT_PERIODS = {
+  morning: "صباحًا (٩ ص – ١٢ ظهرًا)",
+  midday: "ظهرًا (١٢ – ٣ عصرًا)",
+  afternoon: "عصرًا (٣ – ٦ مساءً)",
+  evening: "مساءً (٦ – ٩ مساءً)",
+  flexible: "مرن حسب المتاح",
+} as const;
+
 const EGYPT_MOBILE_REGEX = /^01[0125]\d{8}$/;
 
 export const serviceRequestSchema = z
@@ -17,7 +25,7 @@ export const serviceRequestSchema = z
       .trim()
       .min(2, "يرجى إدخال الاسم بالكامل (حرفان على الأقل)")
       .max(100, "الاسم طويل جداً"),
-    categoryId: z.string().trim().min(1, "يرجى اختيار التصنيف"),
+    categoryId: z.string().trim().min(1, "يرجى اختيار الحرفة"),
     serviceId: z.string().trim().min(1, "يرجى اختيار الخدمة"),
     customServiceName: z
       .string()
@@ -57,6 +65,10 @@ export const serviceRequestSchema = z
         MAX_DETAILED_ADDRESS_LENGTH,
         `العنوان يجب ألا يتجاوز ${MAX_DETAILED_ADDRESS_LENGTH} حرف`
       ),
+    preferredVisitPeriod: z.enum([
+      "",
+      ...Object.keys(PREFERRED_VISIT_PERIODS) as Array<keyof typeof PREFERRED_VISIT_PERIODS>,
+    ]),
   })
   .superRefine((data, ctx) => {
     if (data.serviceId === OTHER_SERVICE_VALUE && !data.customServiceName.trim()) {

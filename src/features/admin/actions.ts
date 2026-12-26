@@ -84,10 +84,10 @@ async function makeCategorySlug(name: string, supabase: Awaited<ReturnType<typeo
   for (let suffix = 1; suffix < 100; suffix += 1) {
     const candidate = suffix === 1 ? base : `${base}-${suffix}`;
     const { data, error } = await supabase.from("categories").select("id").eq("slug", candidate).maybeSingle();
-    if (error) throw new Error("تعذر التحقق من توفر رابط التصنيف. حاول مرة أخرى.");
+    if (error) throw new Error("تعذر التحقق من توفر رابط الحرفة. حاول مرة أخرى.");
     if (!data) return candidate;
   }
-  throw new Error("تعذر إنشاء رابط فريد للتصنيف. غيّر الاسم قليلًا ثم حاول مجددًا.");
+  throw new Error("تعذر إنشاء رابط فريد للحرفة. غيّر الاسم قليلًا ثم حاول مجددًا.");
 }
 
 const optionalHttpUrlSchema = z
@@ -110,8 +110,8 @@ const categorySchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "اسم التصنيف يجب أن يكون حرفين على الأقل")
-    .max(100, "اسم التصنيف طويل جداً"),
+    .min(2, "اسم الحرفة يجب أن يكون حرفين على الأقل")
+    .max(100, "اسم الحرفة طويل جداً"),
   description: z.string().trim().max(400, "الوصف طويل جداً").optional().default(""),
   icon: z.string().trim().max(40).optional().default("briefcase"),
   sort_order: z.coerce.number().int().min(0, "الترتيب يجب أن يكون 0 أو أكثر").default(0),
@@ -119,7 +119,7 @@ const categorySchema = z.object({
 });
 
 const serviceSchema = z.object({
-  category_id: z.string().uuid("يرجى اختيار تصنيف صحيح"),
+  category_id: z.string().uuid("يرجى اختيار حرفة صحيحة"),
   name: z
     .string()
     .trim()
@@ -265,11 +265,11 @@ export async function createCategoryAction(formData: FormData) {
     is_active: parsed.is_active,
   });
 
-  if (error) return { ok: false, message: error.code === "23505" ? "يوجد تصنيف بهذا الرابط بالفعل. حاول مرة أخرى." : "تعذر حفظ التصنيف الآن. حاول مرة أخرى." } satisfies AdminActionResult;
+  if (error) return { ok: false, message: error.code === "23505" ? "توجد حرفة بهذا الرابط بالفعل. حاول مرة أخرى." : "تعذر حفظ الحرفة الآن. حاول مرة أخرى." } satisfies AdminActionResult;
   revalidatePublicAndAdmin(["categories", "services"], true);
   return { ok: true } satisfies AdminActionResult;
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : "تعذر حفظ التصنيف الآن." } satisfies AdminActionResult;
+    return { ok: false, message: error instanceof Error ? error.message : "تعذر حفظ الحرفة الآن." } satisfies AdminActionResult;
   }
 }
 
@@ -286,7 +286,7 @@ export async function updateCategoryAction(id: string, formData: FormData) {
   });
 
   const { data: current, error: lookupError } = await supabase.from("categories").select("slug").eq("id", validId).single();
-  if (lookupError || !current) return { ok: false, message: "تعذر العثور على التصنيف المطلوب تعديله." } satisfies AdminActionResult;
+  if (lookupError || !current) return { ok: false, message: "تعذر العثور على الحرفة المطلوبة تعديلها." } satisfies AdminActionResult;
   const { error } = await supabase
     .from("categories")
     .update({
@@ -299,7 +299,7 @@ export async function updateCategoryAction(id: string, formData: FormData) {
     })
     .eq("id", validId);
 
-  if (error) return { ok: false, message: "تعذر حفظ تعديلات التصنيف الآن. حاول مرة أخرى." } satisfies AdminActionResult;
+  if (error) return { ok: false, message: "تعذر حفظ تعديلات الحرفة الآن. حاول مرة أخرى." } satisfies AdminActionResult;
   revalidatePublicAndAdmin(["categories", "services"], true);
   return { ok: true } satisfies AdminActionResult;
   } catch (error) {

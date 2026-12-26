@@ -27,7 +27,7 @@ const emptySubscribe = () => () => {};
 
 const ADMIN_LINKS = [
   { href: "/admin/dashboard", label: "لوحة التحكم", icon: BarChart3 },
-  { href: "/admin/categories", label: "التصنيفات", icon: FolderTree },
+  { href: "/admin/categories", label: "الحرف", icon: FolderTree },
   { href: "/admin/services", label: "الخدمات", icon: Wrench },
   { href: "/admin/areas", label: "المناطق", icon: MapPin },
   { href: "/admin/faq", label: "الأسئلة الشائعة", icon: HelpCircle },

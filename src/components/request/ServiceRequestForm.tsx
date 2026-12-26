@@ -12,6 +12,7 @@ import {
   MAX_PROBLEM_DESCRIPTION_LENGTH,
   OTHER_AREA_VALUE,
   OTHER_SERVICE_VALUE,
+  PREFERRED_VISIT_PERIODS,
   serviceRequestSchema,
   type ServiceRequestInput,
 } from "@/lib/validations/request";
@@ -99,6 +100,7 @@ const LiveRequestPreview = memo(function LiveRequestPreview({
       areaId: watched.areaId ?? "",
       customAreaName: watched.customAreaName ?? "",
       detailedAddress: watched.detailedAddress ?? "",
+      preferredVisitPeriod: watched.preferredVisitPeriod ?? "",
     };
 
     return buildWhatsAppMessage(
@@ -169,6 +171,7 @@ export function ServiceRequestForm({
       areaId: "",
       customAreaName: "",
       detailedAddress: "",
+      preferredVisitPeriod: "",
     },
     mode: "onChange",
   });
@@ -204,6 +207,7 @@ export function ServiceRequestForm({
       areaId: validArea,
       customAreaName: saved.customAreaName,
       detailedAddress: saved.detailedAddress,
+      preferredVisitPeriod: saved.preferredVisitPeriod ?? "",
     });
   }, [reuseRequestId, categories, services, areas, reset]);
 
@@ -296,6 +300,7 @@ export function ServiceRequestForm({
       customAreaName: data.customAreaName,
       areaNameSnapshot: resolved.areaName,
       detailedAddress: data.detailedAddress,
+      preferredVisitPeriod: data.preferredVisitPeriod,
     });
 
     void trackAnalyticsEvent("whatsapp_click");
@@ -385,7 +390,7 @@ export function ServiceRequestForm({
             htmlFor="categoryId"
             className="mb-1.5 block text-sm font-semibold text-text"
           >
-            التصنيف <span className="text-accent">*</span>
+            الحرفة <span className="text-accent">*</span>
           </label>
           <select
             id="categoryId"
@@ -401,7 +406,7 @@ export function ServiceRequestForm({
             })}
             className="w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text focus:border-accent focus:outline-none"
           >
-            <option value="">اختر التصنيف</option>
+            <option value="">اختر الحرفة</option>
             {categories.map((cat) => (
               <option key={cat.id} value={cat.id}>
                 {cat.name}
@@ -436,7 +441,7 @@ export function ServiceRequestForm({
             className="w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text disabled:opacity-50 focus:border-accent focus:outline-none"
           >
             <option value="">
-              {selectedCategoryId ? "اختر الخدمة" : "اختر التصنيف أولاً"}
+              {selectedCategoryId ? "اختر الخدمة" : "اختر الحرفة أولاً"}
             </option>
             {filteredServices.map((srv) => (
               <option key={srv.id} value={srv.id}>
@@ -527,6 +532,31 @@ export function ServiceRequestForm({
               {errors.problemDescription.message}
             </p>
           ) : null}
+        </div>
+
+        {/* Preferred Visit Period (Optional) */}
+        <div className="sm:col-span-1">
+          <label
+            htmlFor="preferredVisitPeriod"
+            className="mb-1.5 block text-sm font-semibold text-text"
+          >
+            الفترة المناسبة للزيارة <span className="text-xs font-normal text-muted">(اختياري)</span>
+          </label>
+          <select
+            id="preferredVisitPeriod"
+            {...register("preferredVisitPeriod")}
+            className="w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text focus:border-accent focus:outline-none"
+          >
+            <option value="">بدون تفضيل</option>
+            {Object.entries(PREFERRED_VISIT_PERIODS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">
+            دي فترة مفضلة للتنسيق فقط، والميعاد النهائي بيتأكد معاك عبر WhatsApp.
+          </p>
         </div>
 
         {/* Area */}

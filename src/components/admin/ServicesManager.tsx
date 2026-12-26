@@ -180,7 +180,7 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
         <div>
           <h1 className="text-2xl font-bold text-text">إدارة الخدمات</h1>
           <p className="mt-1 text-xs text-muted">
-            اختر أي تصنيف لفتحه وإدارة الخدمات التابعة له بسهولة.
+            اختر أي حرفة لفتحها وإدارة الخدمات التابعة لها بسهولة.
           </p>
         </div>
 
@@ -213,7 +213,7 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
 
       {categories.length === 0 ? (
         <div className="rounded-2xl border border-border bg-surface p-8 text-center text-sm text-muted">
-          لا توجد تصنيفات مضافة حالياً. أضف تصنيفاً أولاً لإضافة الخدمات.
+          لا توجد حرف مضافة حالياً. أضف حرفة أولاً لإضافة الخدمات.
         </div>
       ) : (
         <div className="space-y-3">
@@ -267,7 +267,7 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
                   <div className="border-t border-border bg-bg/50 p-3 sm:p-4">
                     {catServices.length === 0 ? (
                       <p className="py-4 text-center text-xs text-muted">
-                        لا توجد خدمات داخل هذا التصنيف بعد.
+                        لا توجد خدمات داخل هذه الحرفة بعد.
                       </p>
                     ) : (
                       <div className="space-y-2.5">
@@ -354,7 +354,7 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
         <form key={editing?.id ?? `new-${presetCategoryId}`} action={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-xs font-semibold text-text">
-              التصنيف <span className="text-accent">*</span>
+              الحرفة <span className="text-accent">*</span>
             </label>
             <select
               name="category_id"
@@ -362,7 +362,7 @@ export function ServicesManager({ services, categories }: ServicesManagerProps) 
               defaultValue={editing?.category_id ?? presetCategoryId}
               className="w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-sm text-text"
             >
-              <option value="">اختر التصنيف</option>
+              <option value="">اختر الحرفة</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}

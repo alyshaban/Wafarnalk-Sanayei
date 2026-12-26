@@ -53,7 +53,7 @@ export default function NotFound() {
             className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-accent"
           >
             <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-            <span>تصفح جميع التصنيفات</span>
+            <span>تصفح جميع الحرف</span>
             <ArrowRight className="h-3.5 w-3.5 rotate-180" aria-hidden="true" />
           </Link>
         </div>

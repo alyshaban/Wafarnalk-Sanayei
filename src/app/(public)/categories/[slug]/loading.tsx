@@ -4,9 +4,9 @@ export default function CategoryDetailLoading() {
       className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12"
       role="status"
       aria-live="polite"
-      aria-label="جاري تحميل تفاصيل التصنيف"
+      aria-label="جاري تحميل تفاصيل الحرفة"
     >
-      <span className="sr-only">جاري تحميل تفاصيل التصنيف...</span>
+      <span className="sr-only">جاري تحميل تفاصيل الحرفة...</span>
 
       {/* Back link skeleton */}
       <div className="mb-5 flex items-center gap-1.5">

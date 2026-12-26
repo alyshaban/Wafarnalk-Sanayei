@@ -4,9 +4,9 @@ export default function CategoriesLoading() {
       className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14"
       role="status"
       aria-live="polite"
-      aria-label="جاري تحميل التصنيفات"
+      aria-label="جاري تحميل الحرف"
     >
-      <span className="sr-only">جاري تحميل التصنيفات...</span>
+      <span className="sr-only">جاري تحميل الحرف...</span>
 
       <div className="mb-6 space-y-2">
         <div className="h-8 w-44 animate-pulse rounded-xl bg-surface-elevated" />

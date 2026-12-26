@@ -6,7 +6,7 @@ import { ClipboardList, Home, LayoutGrid, Wrench } from "lucide-react";
 
 const BOTTOM_LINKS = [
   { href: "/", label: "الرئيسية", icon: Home },
-  { href: "/categories", label: "التصنيفات", icon: LayoutGrid },
+  { href: "/categories", label: "الحرف", icon: LayoutGrid },
   { href: "/request", label: "اطلب صنايعي", icon: Wrench },
   { href: "/my-requests", label: "طلباتي", icon: ClipboardList },
 ];
